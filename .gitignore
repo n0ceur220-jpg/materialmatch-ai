@@ -2,3 +2,5 @@
 __pycache__/
 .env
 *.db
+.env.*
+!.env.example

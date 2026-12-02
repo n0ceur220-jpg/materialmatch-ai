@@ -3,7 +3,7 @@ Talks to the AI (Groq, OpenAI-compatible API).
 
 Settings come from the .env file:
     GROQ_API_KEY = your key from https://console.groq.com/keys
-    GROQ_MODEL   = model name (default: llama-3.3-70b-versatile)
+    GROQ_MODEL   = model name (default: openai/gpt-oss-120b)
 """
 
 import json
@@ -16,7 +16,7 @@ load_dotenv()
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 
 class AIError(Exception):
@@ -36,7 +36,7 @@ async def ask_ai(messages, as_json=False, temperature=0.4):
         "model": GROQ_MODEL,
         "messages": messages,
         "temperature": temperature,
-        "max_tokens": 2048,
+        "max_tokens": 4096,
     }
     if as_json:
         payload["response_format"] = {"type": "json_object"}
