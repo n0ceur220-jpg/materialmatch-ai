@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaterialMatch AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- ===== Language picker (shown first, until a language is chosen) ===== -->
+  <div id="lang-screen" class="lang-screen" hidden>
+    <div class="lang-card">
+      <div class="logo">🏗</div>
+      <h1>MaterialMatch AI</h1>
+      <p class="muted">Тілді таңдаңыз · Выберите язык · Choose your language</p>
+      <div class="lang-buttons">
+        <button data-pick-lang="kk">Қазақша</button>
+        <button data-pick-lang="ru">Русский</button>
+        <button data-pick-lang="en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Main app ===== -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-sm">🏗</span>
+        <div>
+          <strong>MaterialMatch AI</strong>
+          <div class="muted small" data-i18n="tagline"></div>
+        </div>
+      </div>
+      <select id="lang-switch" aria-label="Language">
+        <option value="kk">Қазақша</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="select"   class="active">🏗 <span data-i18n="nav.select"></span></button>
+      <button data-tab="analogs">🔄 <span data-i18n="nav.analogs"></span></button>
+      <button data-tab="compare">⚖️ <span data-i18n="nav.compare"></span></button>
+      <button data-tab="estimate">💰 <span data-i18n="nav.estimate"></span></button>
+      <button data-tab="chat">💬 <span data-i18n="nav.chat"></span></button>
+      <button data-tab="history">📚 <span data-i18n="nav.history"></span></button>
+    </nav>
+
+    <main>
+      <!-- ---------- Material selection ---------- -->
+      <section id="tab-select" class="panel">
+        <h2 data-i18n="select.title"></h2>
+        <form id="select-form" class="form">
+          <label><span data-i18n="select.building" class="req"></span>
+            <select name="building" data-options="select.buildings" required></select>
+          </label>
+          <input name="building_other" class="other" hidden data-i18n-ph="select.other" maxlength="200">
+
+          <label><span data-i18n="select.purpose" class="req"></span>
+            <select name="purpose" data-options="select.purposes" required></select>
+          </label>
+          <input name="purpose_other" class="other" hidden data-i18n-ph="select.other" maxlength="200">
+
+          <div class="row">
+            <label><span data-i18n="select.area"></span>
+              <input name="area" inputmode="decimal" data-i18n-ph="select.areaHint" maxlength="100">
+            </label>
+            <label><span data-i18n="select.budget"></span>
+              <input name="budget" inputmode="decimal" data-i18n-ph="select.budgetHint" maxlength="100">
+            </label>
+          </div>
+
+          <label><span data-i18n="select.appearance"></span>
+            <input name="appearance" data-i18n-ph="select.appearanceHint" maxlength="300">
+          </label>
+
+          <button type="submit" class="primary" data-i18n="select.submit"></button>
+        </form>
+        <div id="select-result"></div>
+      </section>
+
+      <!-- ---------- Analogs ---------- -->
+      <section id="tab-analogs" class="panel" hidden>
+        <h2 data-i18n="analogs.title"></h2>
+        <form id="analogs-form" class="form">
+          <label><span data-i18n="analogs.material" class="req"></span>
+            <input name="material" required data-i18n-ph="analogs.materialHint" maxlength="200">
+          </label>
+          <label><span data-i18n="analogs.prefs"></span>
+            <input name="preferences" data-i18n-ph="analogs.prefsHint" maxlength="300">
+          </label>
+          <button type="submit" class="primary" data-i18n="analogs.submit"></button>
+        </form>
+        <div id="analogs-result"></div>
+      </section>
+
+      <!-- ---------- Compare ---------- -->
+      <section id="tab-compare" class="panel" hidden>
+        <h2 data-i18n="compare.title"></h2>
+        <p class="muted" data-i18n="compare.text"></p>
+        <button id="compare-btn" class="primary" data-i18n="compare.submit"></button>
+        <div id="compare-result"></div>
+      </section>
+
+      <!-- ---------- Estimate ---------- -->
+      <section id="tab-estimate" class="panel" hidden>
+        <h2 data-i18n="estimate.title"></h2>
+        <form id="estimate-form" class="form">
+          <label><span data-i18n="estimate.material" class="req"></span>
+            <input name="material" required maxlength="200">
+          </label>
+          <div class="row">
+            <label><span data-i18n="estimate.quantity" class="req"></span>
+              <input name="quantity" required data-i18n-ph="estimate.quantityHint" maxlength="100">
+            </label>
+            <label><span data-i18n="estimate.price" class="req"></span>
+              <input name="price" required inputmode="decimal" data-i18n-ph="estimate.priceHint" maxlength="100">
+            </label>
+          </div>
+          <button type="submit" class="primary" data-i18n="estimate.submit"></button>
+        </form>
+        <div id="estimate-result"></div>
+      </section>
+
+      <!-- ---------- AI chat ---------- -->
+      <section id="tab-chat" class="panel chat-panel" hidden>
+        <div class="chat-head">
+          <div>
+            <h2 data-i18n="chat.title"></h2>
+            <p class="muted small" data-i18n="chat.hint"></p>
+          </div>
+          <button id="chat-clear" class="ghost" data-i18n="chat.clear"></button>
+        </div>
+        <div id="chat-log" class="chat-log"></div>
+        <form id="chat-form" class="chat-form">
+          <textarea name="q" rows="2" required maxlength="4000" data-i18n-ph="chat.placeholder"></textarea>
+          <button type="submit" class="primary" data-i18n="chat.send"></button>
+        </form>
+      </section>
+
+      <!-- ---------- History ---------- -->
+      <section id="tab-history" class="panel" hidden>
+        <h2 data-i18n="history.title"></h2>
+        <div id="history-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
