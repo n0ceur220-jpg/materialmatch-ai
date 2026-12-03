@@ -14,7 +14,7 @@ On first visit it asks for a language: **Қазақша / Русский / Engli
 | Estimate | Quantity × unit price | no (exact maths) |
 | Photo | Photo of a material / wall / defect → what it is, condition, problems, recommendations | yes (vision model) |
 | Projects | Everything you do is auto-saved into the current project; several projects; share a project as a link | no |
-| 🐱 Cat | Floating animated assistant (dances when idle, jumps when clicked, sleeps after 90 s). Opens an AI chat that knows your current project | yes |
+| 🐱 Cat | Floating gray cat (does the dancing-cat meme dance when idle, sticks its tongue out when clicked, sleeps after 90 s). Opens an AI chat that knows your current project | yes |
 
 ### How sharing works
 The whole project is compressed **into the link** (after `#p=`), so nothing is stored on the server and links keep working after the free host restarts. Opening a link shows the project with a "Save to my projects" button. Photos themselves are not included (only the analysis text).

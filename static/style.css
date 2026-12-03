@@ -198,48 +198,81 @@ button.small, .ghost.small { padding: 4px 10px; font-size: .85rem; }
   filter: drop-shadow(0 4px 10px rgba(0,0,0,.18)); -webkit-tap-highlight-color: transparent;
 }
 .cat svg { display: block; overflow: visible; }
-.cat .cat-shadow { fill: rgba(0,0,0,.18); transform-origin: 60px 134px; }
-.cat .cat-all  { transform-origin: 60px 130px; transform-box: view-box; }
-.cat .cat-head { transform-origin: 60px 80px;  transform-box: view-box; }
-.cat .cat-tail { transform-origin: 86px 118px; transform-box: view-box; }
-.cat .cat-arm  { transform-origin: 82px 104px; transform-box: view-box; }
-.cat .cat-ear-l { transform-origin: 45px 38px; transform-box: view-box; }
-.cat .cat-ear-r { transform-origin: 75px 38px; transform-box: view-box; }
-.cat .cat-eyes { transform-origin: 60px 54px; transform-box: view-box; animation: cat-blink 4.5s infinite; }
+.cat .cat-shadow { fill: rgba(0,0,0,.18); transform-origin: 60px 144px; transform-box: view-box; }
+
+/* Every part pivots around its joint (coordinates in the SVG's 120x150 box). */
+.cat .cat-all   { transform-origin: 60px 140px; transform-box: view-box; }
+.cat .cat-head  { transform-origin: 60px 62px;  transform-box: view-box; }
+.cat .cat-tail  { transform-origin: 70px 110px; transform-box: view-box; }
+.cat .cat-arm-l { transform-origin: 46px 74px;  transform-box: view-box; transform: rotate(12deg); }
+.cat .cat-arm-r { transform-origin: 74px 74px;  transform-box: view-box; transform: rotate(-12deg); }
+.cat .cat-leg-l { transform-origin: 51.5px 105px; transform-box: view-box; transform: rotate(4deg); }
+.cat .cat-leg-r { transform-origin: 68.5px 105px; transform-box: view-box; transform: rotate(-4deg); }
+.cat .cat-ear-l { transform-origin: 44px 28px; transform-box: view-box; }
+.cat .cat-ear-r { transform-origin: 76px 28px; transform-box: view-box; }
+.cat .cat-eyes  { transform-origin: 60px 38px; transform-box: view-box; animation: cat-blink 4.5s infinite; }
+.cat .cat-eyes-closed { opacity: 0; }
+.cat .cat-tongue { transform-origin: 60px 51px; transform-box: view-box; transform: scaleY(0); }
+.cat * { transition: transform .15s ease-out; }
 .cat-zzz { position: absolute; top: 0; right: 4px; font-weight: 700; color: var(--muted); opacity: 0; pointer-events: none; }
 
-/* calm: gentle breathing + slow tail */
+/* calm: breathing, slow tail, ears twitch on hover */
 .cat.calm .cat-all  { animation: cat-breathe 3s ease-in-out infinite; }
 .cat.calm .cat-tail { animation: cat-tail 2.4s ease-in-out infinite; }
 .cat:hover .cat-ear-l { animation: cat-ear 0.4s ease-in-out 2; }
 .cat:hover .cat-ear-r { animation: cat-ear 0.4s ease-in-out 2 reverse; }
 
-/* dance: sway + bounce, head bob, fast tail, arm up */
-.cat.dance .cat-all  { animation: cat-dance 0.9s ease-in-out infinite; }
-.cat.dance .cat-head { animation: cat-headbob 0.45s ease-in-out infinite; }
-.cat.dance .cat-tail { animation: cat-tail 0.45s ease-in-out infinite; }
-.cat.dance .cat-arm  { animation: cat-wave 0.45s ease-in-out infinite; }
-.cat.dance .cat-shadow { animation: cat-shadow 0.45s ease-in-out infinite; }
+/* dance: copied from the meme video - snaps between two poses ~2.4x per second.
+   Pose A: tall, both arms thrown up in a "Y", legs straight and wide.
+   Pose B: wide squat leaning in, one arm out sideways, other paw curled at the chest. */
+.cat.dance * { transition: none; }
+.cat.dance .cat-all   { animation: dance-body  .42s infinite; }
+.cat.dance .cat-head  { animation: dance-head  .42s infinite; }
+.cat.dance .cat-arm-l { animation: dance-arm-l .42s infinite; }
+.cat.dance .cat-arm-r { animation: dance-arm-r .42s infinite; }
+.cat.dance .cat-leg-l { animation: dance-leg-l .42s infinite; }
+.cat.dance .cat-leg-r { animation: dance-leg-r .42s infinite; }
+.cat.dance .cat-tail  { animation: cat-tail .42s infinite; }
+.cat.dance .cat-shadow { animation: dance-shadow .42s infinite; }
+@keyframes dance-body  { 0%, 42%, 100% { transform: translateY(-3px); }            50%, 92% { transform: translateY(5px) rotate(-5deg) scale(1.03, .96); } }
+@keyframes dance-head  { 0%, 42%, 100% { transform: rotate(-3deg) translateY(-2px); } 50%, 92% { transform: rotate(7deg) translateY(5px) scale(1.12); } }
+@keyframes dance-arm-l { 0%, 42%, 100% { transform: rotate(122deg); }              50%, 92% { transform: rotate(100deg); } }
+@keyframes dance-arm-r { 0%, 42%, 100% { transform: rotate(-122deg); }             50%, 92% { transform: rotate(118deg); } }
+@keyframes dance-leg-l { 0%, 42%, 100% { transform: rotate(22deg); }               50%, 92% { transform: rotate(38deg); } }
+@keyframes dance-leg-r { 0%, 42%, 100% { transform: rotate(-22deg); }              50%, 92% { transform: rotate(-38deg); } }
+@keyframes dance-shadow { 0%, 42%, 100% { transform: scale(1); } 50%, 92% { transform: scale(1.15); } }
 
-/* wave */
-.cat.wave .cat-arm  { animation: cat-wave 0.35s ease-in-out infinite; }
-.cat.wave .cat-head { animation: cat-tilt 1.2s ease-in-out infinite; }
-.cat.wave .cat-tail { animation: cat-tail 0.8s ease-in-out infinite; }
+/* wave: right paw up, waving */
+.cat.wave .cat-arm-r { animation: cat-wave 0.35s ease-in-out infinite; }
+.cat.wave .cat-head  { animation: cat-tilt 1.2s ease-in-out infinite; }
+.cat.wave .cat-tail  { animation: cat-tail 0.8s ease-in-out infinite; }
 
-/* stretch */
-.cat.stretch .cat-all { animation: cat-stretch 1.6s ease-in-out; }
+/* stretch: both arms up, body long */
+.cat.stretch .cat-all   { animation: cat-stretch 1.6s ease-in-out; }
+.cat.stretch .cat-arm-l { transform: rotate(170deg); }
+.cat.stretch .cat-arm-r { transform: rotate(-170deg); }
 
-/* jump + spin (on click) */
-.cat.jump .cat-all { animation: cat-jump 0.9s cubic-bezier(.3,.7,.4,1); }
-.cat.jump .cat-shadow { animation: cat-shadow 0.45s ease-in-out 2; }
+/* blep (on click): eyes squeezed shut, tongue out, happy wiggle - like the photo */
+.cat.blep .cat-eyes { animation: none; opacity: 0; }
+.cat.blep .cat-eyes-closed { opacity: 1; }
+.cat.blep .cat-tongue { transform: scaleY(1); transition: transform .12s cubic-bezier(.3,1.6,.5,1); }
+.cat.blep .cat-head  { animation: blep-head 1.8s ease-in-out; }
+.cat.blep .cat-all   { animation: blep-body 1.8s ease-in-out; }
+.cat.blep .cat-ear-l, .cat.blep .cat-ear-r { transform: rotate(0) scale(1.05); }
+.cat.blep .cat-tail  { animation: cat-tail 0.3s ease-in-out infinite; }
+@keyframes blep-head { 0% { transform: rotate(0); } 15% { transform: rotate(-4deg) translateY(-2px); }
+                       30%, 70% { transform: rotate(3deg) translateY(-2px); } 50% { transform: rotate(-3deg) translateY(-2px); } 100% { transform: rotate(0); } }
+@keyframes blep-body { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.06, .94); } 25% { transform: scale(.97, 1.04); } 40% { transform: scale(1); } }
 
-/* thinking: head tilted, slow bob, ears twitch */
+/* thinking: head tilted, paw at chin, ears twitch */
 .cat.thinking .cat-head  { animation: cat-think 1.4s ease-in-out infinite; }
+.cat.thinking .cat-arm-r { transform: rotate(140deg); }
 .cat.thinking .cat-ear-l { animation: cat-ear 0.7s ease-in-out infinite; }
 .cat.thinking .cat-tail  { animation: cat-tail 1.4s ease-in-out infinite; }
 
-/* sleep: eyes closed, slow breathing, zzz */
-.cat.sleep .cat-eyes { animation: none; transform: scaleY(0.12); }
+/* sleep: eyes closed, head down, slow breathing, zzz */
+.cat.sleep .cat-eyes { animation: none; opacity: 0; }
+.cat.sleep .cat-eyes-closed { opacity: 1; }
 .cat.sleep .cat-all  { animation: cat-breathe 4s ease-in-out infinite; }
 .cat.sleep .cat-head { transform: rotate(-8deg) translateY(3px); }
 .cat.sleep .cat-zzz  { animation: cat-zzz 2.5s ease-in-out infinite; }
@@ -248,15 +281,9 @@ button.small, .ghost.small { padding: 4px 10px; font-size: .85rem; }
 @keyframes cat-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.98); } }
 @keyframes cat-tail    { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(14deg); } }
 @keyframes cat-ear     { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-12deg); } }
-@keyframes cat-dance   { 0% { transform: rotate(-8deg) translateY(0); } 25% { transform: rotate(0) translateY(-10px); }
-                         50% { transform: rotate(8deg) translateY(0); } 75% { transform: rotate(0) translateY(-10px); } 100% { transform: rotate(-8deg) translateY(0); } }
-@keyframes cat-headbob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-@keyframes cat-wave    { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-110deg); } }
+@keyframes cat-wave    { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-115deg); } }
 @keyframes cat-tilt    { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
-@keyframes cat-stretch { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(1.18, 0.82); } 70% { transform: scale(0.92, 1.1); } }
-@keyframes cat-jump    { 0% { transform: translateY(0) scale(1.1, .9); } 15% { transform: translateY(0) scale(.9, 1.1); }
-                         50% { transform: translateY(-46px) rotate(180deg); } 85% { transform: translateY(0) rotate(360deg) scale(1.1, .9); } 100% { transform: translateY(0) rotate(360deg); } }
-@keyframes cat-shadow  { 0%, 100% { transform: scale(1); } 50% { transform: scale(.7); } }
+@keyframes cat-stretch { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(0.94, 1.08); } 70% { transform: scale(1.04, 0.97); } }
 @keyframes cat-think   { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(-12deg) translateY(-3px); } }
 @keyframes cat-zzz     { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -26px); } }
 
@@ -292,7 +319,7 @@ button.small, .ghost.small { padding: 4px 10px; font-size: .85rem; }
 .cat-chat .chat-form textarea { min-height: 42px; max-height: 120px; }
 
 @media (max-width: 560px) {
-  .cat svg { width: 72px; height: 84px; }
+  .cat svg { width: 72px; height: 90px; }
   main { padding-bottom: 120px; }
 }
 @media (prefers-reduced-motion: reduce) {

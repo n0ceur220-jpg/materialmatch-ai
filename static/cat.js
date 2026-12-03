@@ -1,7 +1,8 @@
 // Floating cat AI assistant.
 // - Idle: after a few seconds without activity it dances, waves, stretches,
 //   and eventually falls asleep. Any activity wakes it up.
-// - Click: jumps + spins (with paw prints), then opens / closes the chat.
+// - Click: "blep" - squeezes its eyes shut and sticks its tongue out, then opens / closes the chat.
+// - Dance: copied from the dancing-cat meme (two poses, snapping back and forth).
 // - While the AI is working anywhere in the app, it shows a "thinking" pose.
 // - The chat knows the user's current project (sent as context).
 // Animations themselves are CSS classes in style.css.
@@ -11,11 +12,11 @@ const catChat = $("#cat-chat");
 const catBubble = $("#cat-bubble");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const CAT_STATES = ["calm", "dance", "wave", "stretch", "jump", "thinking", "sleep"];
+const CAT_STATES = ["calm", "dance", "wave", "stretch", "blep", "thinking", "sleep"];
 let catState = "calm";
 let lastActivity = Date.now();
 let catBusy = 0;
-let catLocked = false;   // true while a one-off animation (jump) is playing
+let catLocked = false;   // true while a one-off animation (blep) is playing
 
 function setCatState(state) {
   if (catState === state) return;
@@ -80,7 +81,7 @@ document.addEventListener("ai-busy", (e) => {
   if (!catLocked) setCatState(catBusy ? "thinking" : "calm");
 });
 
-// ---------- Click: jump + paw prints, then toggle chat ----------
+// ---------- Click: blep (tongue out) + paw prints, then toggle chat ----------
 function pawBurst() {
   if (reducedMotion) return;
   const r = cat.getBoundingClientRect();
@@ -99,8 +100,8 @@ cat.addEventListener("click", () => {
   lastActivity = Date.now();
   catBubble.hidden = true;
   pawBurst();
-  playOnce("jump", 900);
-  setTimeout(() => toggleChat(), reducedMotion ? 0 : 450);
+  playOnce("blep", 1800);
+  setTimeout(() => toggleChat(), reducedMotion ? 0 : 700);
 });
 
 function toggleChat(open = catChat.hidden) {
