@@ -1,0 +1,200 @@
+// Floating cat AI assistant.
+// - Idle: after a few seconds without activity it dances, waves, stretches,
+//   and eventually falls asleep. Any activity wakes it up.
+// - Click: jumps + spins (with paw prints), then opens / closes the chat.
+// - While the AI is working anywhere in the app, it shows a "thinking" pose.
+// - The chat knows the user's current project (sent as context).
+// Animations themselves are CSS classes in style.css.
+
+const cat = $("#cat");
+const catChat = $("#cat-chat");
+const catBubble = $("#cat-bubble");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const CAT_STATES = ["calm", "dance", "wave", "stretch", "jump", "thinking", "sleep"];
+let catState = "calm";
+let lastActivity = Date.now();
+let catBusy = 0;
+let catLocked = false;   // true while a one-off animation (jump) is playing
+
+function setCatState(state) {
+  if (catState === state) return;
+  catState = state;
+  cat.classList.remove(...CAT_STATES);
+  cat.classList.add(state);
+}
+
+// Play a short animation, then return to "calm".
+function playOnce(state, ms) {
+  catLocked = true;
+  setCatState(state);
+  clearTimeout(playOnce.timer);
+  playOnce.timer = setTimeout(() => {
+    catLocked = false;
+    setCatState(catBusy ? "thinking" : "calm");
+  }, ms);
+}
+
+// ---------- Speech bubble ----------
+function say(text, ms = 4500) {
+  if (!catChat.hidden) return;
+  catBubble.textContent = text;
+  catBubble.hidden = false;
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => (catBubble.hidden = true), ms);
+}
+const randomGreeting = () => {
+  const g = t("cat.greetings");
+  return g[Math.floor(Math.random() * g.length)];
+};
+
+// ---------- Idle behaviour ----------
+["pointermove", "pointerdown", "keydown", "scroll", "touchstart"].forEach((ev) =>
+  window.addEventListener(ev, () => {
+    const wasSleeping = catState === "sleep";
+    lastActivity = Date.now();
+    if (catLocked || catBusy) return;
+    if (wasSleeping) playOnce("stretch", 1600);
+    else if (catState !== "calm") setCatState("calm");
+  }, { passive: true }));
+
+// Every second: decide what the cat does based on how long it's been idle.
+// 0-6 s calm · then dance / wave / dance / stretch on a loop · 90 s+ sleep
+const IDLE_LOOP = [["dance", 8], ["wave", 3], ["dance", 8], ["stretch", 2]];
+setInterval(() => {
+  if (catLocked || catBusy || reducedMotion || $("#cat-widget").hidden) return;
+  const idle = (Date.now() - lastActivity) / 1000;
+  if (idle < 6) return setCatState("calm");
+  if (idle > 90) return setCatState("sleep");
+  const loopLen = IDLE_LOOP.reduce((s, [, sec]) => s + sec, 0);
+  let pos = (idle - 6) % loopLen;
+  for (const [state, sec] of IDLE_LOOP) {
+    if (pos < sec) return setCatState(state);
+    pos -= sec;
+  }
+}, 1000);
+
+// Thinking pose while any AI request runs (busy() in app.js fires this).
+document.addEventListener("ai-busy", (e) => {
+  catBusy = Math.max(0, catBusy + (e.detail ? 1 : -1));
+  if (!catLocked) setCatState(catBusy ? "thinking" : "calm");
+});
+
+// ---------- Click: jump + paw prints, then toggle chat ----------
+function pawBurst() {
+  if (reducedMotion) return;
+  const r = cat.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) {
+    const p = el("span", { class: "paw-pop", text: i % 2 ? "🐾" : "❤" });
+    p.style.left = `${r.left + r.width / 2}px`;
+    p.style.top = `${r.top + 20}px`;
+    p.style.setProperty("--dx", `${(Math.random() - 0.5) * 140}px`);
+    p.style.setProperty("--dy", `${-50 - Math.random() * 70}px`);
+    document.body.append(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+cat.addEventListener("click", () => {
+  lastActivity = Date.now();
+  catBubble.hidden = true;
+  pawBurst();
+  playOnce("jump", 900);
+  setTimeout(() => toggleChat(), reducedMotion ? 0 : 450);
+});
+
+function toggleChat(open = catChat.hidden) {
+  catChat.hidden = !open;
+  cat.setAttribute("aria-expanded", String(open));
+  if (open) {
+    renderCatChat();
+    setTimeout(() => $("#cat-form textarea").focus(), 50);
+  }
+}
+$("#cat-close").addEventListener("click", () => toggleChat(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !catChat.hidden) toggleChat(false); });
+
+// ---------- Chat ----------
+let catMessages = loadJSON("mm_cat_chat", []);
+if (!Array.isArray(catMessages)) catMessages = [];
+
+function renderCatChat() {
+  const log = $("#cat-log");
+  log.replaceChildren(...catMessages.map((m) => el("div", { class: `msg ${m.role}`, text: m.content })));
+  $("#cat-chips").hidden = catMessages.length > 0;
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderChips() {
+  $("#cat-chips").replaceChildren(...t("cat.chips").map((c) =>
+    el("button", { class: "chip", type: "button", text: c, onclick: () => sendToCat(c) })));
+}
+
+// A short summary of what the user has in their project, so the cat can help with it.
+function projectContext() {
+  const p = getCurrent();
+  const out = [`Project: ${p.name}`, `Open tab in the app: ${currentTab}`];
+  const s = p.selection;
+  if (s) {
+    out.push(`Last selection for: ${s.project.building}, ${s.project.purpose}, area ${s.project.area}, budget ${s.project.budget}, look: ${s.project.appearance}`);
+    out.push(`Suggested options: ${s.options.map((o) => o.name).join("; ")}. Best: ${s.best?.name || "-"}`);
+  }
+  if (p.chosen.length) out.push(`Chosen materials: ${p.chosen.slice(0, 5).map((c) => c.material).join("; ")}`);
+  p.calcs.slice(0, 4).forEach((c) => out.push(`Calculation ${c.title}: ${c.lines.map((l) => l.join(" ")).join(", ")}`));
+  p.estimates.slice(0, 4).forEach((x) => out.push(`Estimate: ${x.material}, ${x.quantity} x ${x.price} = ${x.total} KZT`));
+  p.photos.slice(0, 2).forEach((x) => out.push(`Photo analysis: ${x.material}; problems: ${(x.problems || []).join("; ")}`));
+  return out.join("\n").slice(0, 2900);
+}
+
+async function sendToCat(text) {
+  text = text.trim();
+  if (!text) return;
+  const form = $("#cat-form");
+  const btn = form.querySelector("button[type=submit]");
+  if (btn.disabled) return;
+  catMessages.push({ role: "user", content: text });
+  form.q.value = "";
+  renderCatChat();
+  const thinking = el("div", { class: "msg assistant loading" }, el("div", { class: "spinner" }), t("loading"));
+  $("#cat-log").append(thinking);
+  $("#cat-log").scrollTop = $("#cat-log").scrollHeight;
+
+  await busy(btn, async () => {
+    try {
+      const data = await api("/api/chat", { lang, messages: catMessages.slice(-30), context: projectContext() });
+      catMessages.push({ role: "assistant", content: data.answer });
+      saveJSON("mm_cat_chat", catMessages.slice(-30));
+      renderCatChat();
+      playOnce("wave", 1500);
+    } catch (err) {
+      catMessages.pop();   // let the user resend the same question
+      form.q.value = text;
+      thinking.replaceWith(el("div", { class: "msg assistant error", text: errText(err) }));
+    }
+  });
+}
+
+$("#cat-form").addEventListener("submit", (e) => { e.preventDefault(); sendToCat(e.target.q.value); });
+$("#cat-form textarea").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#cat-form").requestSubmit(); }
+});
+$("#cat-clear").addEventListener("click", () => { catMessages = []; saveJSON("mm_cat_chat", []); renderCatChat(); });
+
+// ---------- Language + first greeting ----------
+onLang(() => {
+  renderChips();
+  if (!catChat.hidden) renderCatChat();
+  let greeted = false;
+  try { greeted = !!sessionStorage.getItem("mm_cat_hi"); sessionStorage.setItem("mm_cat_hi", "1"); } catch { /* ignore */ }
+  if (!greeted) {
+    setTimeout(() => { say(randomGreeting()); playOnce("wave", 1800); }, 1500);
+  }
+});
+
+// Now and then, when idle, the cat says something.
+setInterval(() => {
+  if ((Date.now() - lastActivity) / 1000 > 20 && catState !== "sleep" && Math.random() < 0.3) say(randomGreeting(), 3500);
+}, 30000);
+
+// A shared link pasted into an already-open tab.
+window.addEventListener("hashchange", () => { sharedChecked = false; openSharedLink(); });

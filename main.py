@@ -23,13 +23,22 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import prompts
-from ai import AIError, ask_ai, ask_ai_json
+from ai import VISION_MODEL, AIError, ask_ai, ask_ai_json
 
 STATIC_DIR = Path(__file__).with_name("static")
 
 Lang = Literal["ru", "kk", "en"]
 
 app = FastAPI(title="MaterialMatch AI")
+
+
+@app.middleware("http")
+async def no_stale_pages(request: Request, call_next):
+    """Make browsers re-check the page and scripts, so updates show up at once."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 # ==================================================
@@ -81,12 +90,12 @@ def text_list(value, limit=6):
     return [text(v, 300) for v in value if text(v)][:limit]
 
 
-async def call_ai(messages, as_json=False):
+async def call_ai(messages, as_json=False, model=None, max_tokens=4096):
     """Call the AI and turn failures into a clean HTTP error for the browser."""
     try:
         if as_json:
-            return await ask_ai_json(messages)
-        return await ask_ai(messages)
+            return await ask_ai_json(messages, model=model, max_tokens=max_tokens)
+        return await ask_ai(messages, model=model, max_tokens=max_tokens)
     except AIError as error:
         print(f"AI error: {error}")
         raise HTTPException(status_code=502, detail="ai_unavailable")
@@ -102,6 +111,13 @@ def parse_number(value):
         return Decimal(match.group(0).replace(",", "."))
     except InvalidOperation:
         return None
+
+
+def plain(answer):
+    """Remove Markdown symbols the AI sometimes adds anyway (**bold**, # headings)."""
+    answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)
+    answer = re.sub(r"^#{1,6}\s*", "", answer, flags=re.M)
+    return answer
 
 
 def best_of(raw):
@@ -152,6 +168,15 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     lang: Lang
     messages: list[ChatMessage] = Field(min_length=1, max_length=30)
+    # Short summary of the user's current project, so the cat can refer to it.
+    context: str = Field(default="", max_length=3000)
+
+
+class PhotoRequest(BaseModel):
+    lang: Lang
+    # The photo as a data URL (the browser shrinks it to ~1280 px first).
+    image: str = Field(min_length=100, max_length=5_000_000)
+    question: str = Field(default="", max_length=500)
 
 
 # ==================================================
@@ -219,7 +244,7 @@ async def compare_options(req: CompareRequest):
         {"role": "system", "content": prompts.system_prompt(req.lang)},
         {"role": "user", "content": prompts.compare_prompt(req.project.model_dump(), options)},
     ])
-    return {"answer": answer, "materials": req.materials}
+    return {"answer": plain(answer), "materials": req.materials}
 
 
 @app.post("/api/estimate")
@@ -248,11 +273,44 @@ async def chat(req: ChatRequest):
     """Free-form conversation with the AI assistant."""
     messages = [{
         "role": "system",
-        "content": prompts.system_prompt(req.lang) + prompts.CHAT_EXTRA,
+        "content": prompts.system_prompt(req.lang) + prompts.CHAT_EXTRA
+        + prompts.CAT_PERSONA + prompts.chat_context(req.context),
     }]
     # Only send the last 12 messages to keep requests small and fast.
     messages += [m.model_dump() for m in req.messages[-12:]]
-    return {"answer": await call_ai(messages)}
+    return {"answer": plain(await call_ai(messages))}
+
+
+@app.post("/api/photo", dependencies=[Depends(ai_rate_limit)])
+async def analyze_photo(req: PhotoRequest):
+    """AI looks at a photo of a material / wall / defect and gives advice."""
+    if not re.match(r"^data:image/(jpeg|png|webp);base64,", req.image):
+        raise HTTPException(status_code=400, detail="bad_image")
+
+    raw = await call_ai(
+        [
+            {"role": "system", "content": prompts.system_prompt(req.lang)},
+            {"role": "user", "content": [
+                {"type": "text", "text": prompts.PHOTO_PROMPT.format(question=req.question or "-")},
+                {"type": "image_url", "image_url": {"url": req.image}},
+            ]},
+        ],
+        as_json=True,
+        model=VISION_MODEL,
+        # The free Groq tier allows only ~1000 output tokens/min for this model.
+        max_tokens=900,
+    )
+    result = {
+        "material": text(raw.get("material"), 150),
+        "description": text(raw.get("description")),
+        "condition": text(raw.get("condition")),
+        "problems": text_list(raw.get("problems")),
+        "recommendations": text_list(raw.get("recommendations")),
+        "answer": text(raw.get("answer"), 1200),
+    }
+    if not (result["material"] or result["description"]):
+        raise HTTPException(status_code=502, detail="ai_bad_answer")
+    return result
 
 
 @app.get("/healthz")

@@ -7,12 +7,17 @@ On first visit it asks for a language: **Қазақша / Русский / Engli
 ## Features
 | Tab | What it does | Uses AI |
 |---|---|---|
-| Select | Picks up to 3 materials for a building/part, shows pros/cons, best option, "Choose" saves to History | yes |
+| Select | Picks up to 3 materials for a building/part, pros/cons, best option; "Choose" adds it to the project | yes |
 | Analogs | Finds up to 3 analogs for a material | yes |
-| Compare | Compares the options from your latest selection | yes |
-| Estimate | Quantity × unit price, exact maths on the server | no (numbers are never invented) |
-| AI chat | Free conversation with a construction-materials assistant | yes |
-| History | Materials you chose (stored in your own browser) | no |
+| Compare | Compares the options from the current project's selection | yes |
+| Calculator | Quantities for masonry (blocks/bricks), plaster, insulation, tiles, paint, concrete; "To estimate" pre-fills the estimate | no (exact maths) |
+| Estimate | Quantity × unit price | no (exact maths) |
+| Photo | Photo of a material / wall / defect → what it is, condition, problems, recommendations | yes (vision model) |
+| Projects | Everything you do is auto-saved into the current project; several projects; share a project as a link | no |
+| 🐱 Cat | Floating animated assistant (dances when idle, jumps when clicked, sleeps after 90 s). Opens an AI chat that knows your current project | yes |
+
+### How sharing works
+The whole project is compressed **into the link** (after `#p=`), so nothing is stored on the server and links keep working after the free host restarts. Opening a link shows the project with a "Save to my projects" button. Photos themselves are not included (only the analysis text).
 
 ## Online (Render, free)
 The app is hosted on Render's free plan using `render.yaml`.
@@ -27,11 +32,12 @@ The app is hosted on Render's free plan using `render.yaml`.
 
 ## Files
 - `main.py` — web server and API (FastAPI). Keeps no data.
-- `ai.py` — talks to Groq (model set by `GROQ_MODEL`, default `openai/gpt-oss-120b`)
+- `ai.py` — talks to Groq (`GROQ_MODEL` default `openai/gpt-oss-120b`; photos use `VISION_MODEL` default `qwen/qwen3.8-27b`)
 - `prompts.py` — all AI instructions (edit here to change how the AI answers)
-- `static/` — the web page: `index.html`, `style.css`, `app.js`, `i18n.js` (all interface texts)
+- `static/` — the web page: `index.html`, `style.css`, `i18n.js` (all interface texts), `app.js` (core, select/analogs/compare/estimate, project store), `calc.js`, `photo.js`, `projects.js`, `cat.js`
 - `render.yaml` — hosting settings for Render
 
 ## Notes
-- History lives in each browser (localStorage): it's per device and is cleared if the user clears site data.
+- Projects live in each browser (localStorage): per device, cleared if the user clears site data. Use a share link to move a project to another device.
+- Groq free tier: the photo model allows ~1000 output tokens per minute, i.e. about one photo analysis per minute for all users together.
 - `.env` is excluded from Git.

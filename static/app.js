@@ -1,49 +1,63 @@
-// MaterialMatch AI - browser side.
+// MaterialMatch AI - browser side (core).
+// Other features live in calc.js, photo.js, projects.js and cat.js.
 // All text from the AI is inserted with textContent (never innerHTML),
 // so nothing the AI writes can break or inject into the page.
 
-// ---------- Small helpers ----------
+// ==================================================
+// SMALL HELPERS
+// ==================================================
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 function store(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
+    if (value === null) return localStorage.removeItem(key);
     localStorage.setItem(key, value);
   } catch { return null; }
 }
-
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v;
-    else if (k === "text") node.textContent = v;
-    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
-    else node.setAttribute(k, v);
-  }
-  for (const c of children.flat()) if (c != null) node.append(c);
-  return node;
-}
-
-// History and the last selection are kept in this browser (localStorage),
-// so they survive server restarts and each person sees only their own.
 function loadJSON(key, fallback) {
   try { return JSON.parse(store(key)) ?? fallback; } catch { return fallback; }
 }
 function saveJSON(key, value) { store(key, JSON.stringify(value)); }
 
-function addToHistory(material, project) {
-  const items = loadJSON("mm_history", []);
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  items.unshift({ material, project, date });
-  saveJSON("mm_history", items.slice(0, 100));
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat(Infinity)) if (c != null && c !== false) node.append(c);
+  return node;
 }
 
-// ---------- Language ----------
+function nowText() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// Format numbers the local way (1 234,5 / 1,234.5).
+function fmt(n, digits = 2) {
+  const locale = { ru: "ru-RU", kk: "kk-KZ", en: "en-US" }[lang] || "ru-RU";
+  return Number(n).toLocaleString(locale, { maximumFractionDigits: digits });
+}
+function formatMoney(value) {
+  return `${fmt(value, 2)} ₸`;
+}
+
+// ==================================================
+// LANGUAGE
+// ==================================================
 let lang = store("mm_lang");
 const t = (path) => path.split(".").reduce((o, k) => (o ? o[k] : undefined), I18N[lang]) ?? path;
+const errText = (err) => I18N[lang].errors[err?.message] || t("errors.generic");
+
+const langHooks = [];
+const onLang = (fn) => langHooks.push(fn);
 
 function applyLanguage() {
   document.documentElement.lang = lang;
@@ -56,14 +70,16 @@ function applyLanguage() {
     if (keep >= 0) sel.selectedIndex = keep;
     toggleOther(sel);
   });
+  langHooks.forEach((fn) => fn());
 }
 
 function setLanguage(code) {
   lang = I18N[code] ? code : "ru";
   store("mm_lang", lang);
-  applyLanguage();
   $("#lang-screen").hidden = true;
   $("#app").hidden = false;
+  $("#cat-widget").hidden = false;
+  applyLanguage();
 }
 
 // "Other" in a dropdown -> show a text box for a custom value.
@@ -75,7 +91,9 @@ function toggleOther(sel) {
   other.required = isOther;
 }
 
-// ---------- API calls ----------
+// ==================================================
+// API + UI FEEDBACK
+// ==================================================
 async function api(path, body) {
   const res = await fetch(path, body
     ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
@@ -93,14 +111,17 @@ function showLoading(box) {
   box.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), t("loading")));
 }
 function showError(box, err) {
-  const msg = I18N[lang].errors[err.message] || t("errors.generic");
-  box.replaceChildren(el("p", { class: "error", text: msg }));
+  box.replaceChildren(el("p", { class: "error", text: errText(err) }));
 }
 
-// Disable a form's button while waiting for the AI.
+// Disable a button while waiting (and let the cat show it's thinking).
 async function busy(button, fn) {
   button.disabled = true;
-  try { await fn(); } finally { button.disabled = false; }
+  document.dispatchEvent(new CustomEvent("ai-busy", { detail: true }));
+  try { await fn(); } finally {
+    button.disabled = false;
+    document.dispatchEvent(new CustomEvent("ai-busy", { detail: false }));
+  }
 }
 
 function toast(text) {
@@ -108,10 +129,96 @@ function toast(text) {
   box.textContent = text;
   box.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => (box.hidden = true), 2500);
+  toast.timer = setTimeout(() => (box.hidden = true), 2800);
 }
 
-// ---------- Rendering AI results ----------
+// ==================================================
+// PROJECT STORE
+// Everything the user does is saved into the "current project" in this
+// browser. projects.js shows them, shares them and switches between them.
+// ==================================================
+const projectHooks = [];
+const onProjectChange = (fn) => projectHooks.push(fn);
+
+function listProjects() {
+  const list = loadJSON("mm_projects", []);
+  return Array.isArray(list) ? list : [];
+}
+function saveProjects(list) { saveJSON("mm_projects", list); }
+
+function blankProject(name) {
+  return {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name: name || `${t("projects.newName")} ${nowText().slice(0, 10)}`,
+    created: nowText(), updated: nowText(),
+    selection: null, chosen: [], calcs: [], estimates: [], photos: [],
+  };
+}
+
+function createProject(base) {
+  const p = { ...blankProject(), ...(base || {}) };
+  if (base) { p.id = blankProject().id; p.updated = nowText(); }
+  // Drop untouched empty projects so the list doesn't fill up with blanks.
+  const isEmpty = (x) => !x.selection && !x.chosen?.length && !x.calcs?.length && !x.estimates?.length && !x.photos?.length;
+  saveProjects([p, ...listProjects().filter((x) => !isEmpty(x))]);
+  store("mm_current", p.id);
+  projectHooks.forEach((fn) => fn());
+  return p;
+}
+
+function getCurrent() {
+  const list = listProjects();
+  const p = list.find((x) => x.id === store("mm_current"));
+  if (p) return p;
+  if (list.length) { store("mm_current", list[0].id); return list[0]; }
+  // First run: create a project (and bring over the old history, if any).
+  const fresh = blankProject();
+  const old = loadJSON("mm_history", []);
+  if (Array.isArray(old)) fresh.chosen = old.map((h) => ({ material: h.material, date: h.date }));
+  saveProjects([fresh]);
+  store("mm_current", fresh.id);
+  return fresh;
+}
+
+function updateCurrent(change) {
+  const current = getCurrent();
+  const list = listProjects();
+  const i = list.findIndex((x) => x.id === current.id);
+  change(list[i]);
+  list[i].updated = nowText();
+  list.unshift(list.splice(i, 1)[0]);   // most recently changed first
+  saveProjects(list);
+  projectHooks.forEach((fn) => fn());
+}
+
+function setCurrent(id) {
+  store("mm_current", id);
+  projectHooks.forEach((fn) => fn());
+}
+
+// ==================================================
+// TABS
+// ==================================================
+const tabHooks = {};
+const onTab = (name, fn) => (tabHooks[name] = fn);
+let currentTab = "select";
+
+function showTab(name) {
+  currentTab = name;
+  $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $$("main .panel").forEach((p) => (p.hidden = p.id !== `tab-${name}`));
+  tabHooks[name]?.();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("#tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (btn) showTab(btn.dataset.tab);
+});
+
+// ==================================================
+// RENDERING AI RESULTS
+// ==================================================
 function list(cls, items) {
   return items?.length ? el("ul", { class: cls }, items.map((i) => el("li", { text: i }))) : null;
 }
@@ -142,9 +249,9 @@ function bestSummary(best) {
     best.reason ? el("div", { text: best.reason }) : null);
 }
 
-// ---------- Tab: material selection ----------
-let lastProject = null;
-
+// ==================================================
+// TAB: MATERIAL SELECTION
+// ==================================================
 $("#select-form").addEventListener("change", (e) => {
   if (e.target.matches("select[data-options]")) toggleOther(e.target);
 });
@@ -170,12 +277,11 @@ $("#select-form").addEventListener("submit", (e) => {
     showLoading(box);
     try {
       const data = await api("/api/select", { lang, project });
-      lastProject = project;
-      saveJSON("mm_last_select", { project, materials: data.options.map((o) => o.name) });
+      updateCurrent((p) => { p.selection = { project, options: data.options, best: data.best, date: nowText() }; });
       const cards = data.options.map((opt) => {
         const btn = el("button", { class: "primary choose", text: t("result.choose") });
         btn.addEventListener("click", () => {
-          addToHistory(opt.name, lastProject);
+          updateCurrent((p) => p.chosen.unshift({ material: opt.name, date: nowText() }));
           btn.textContent = t("result.chosen");
           btn.disabled = true;
           toast(t("result.savedToast"));
@@ -187,7 +293,9 @@ $("#select-form").addEventListener("submit", (e) => {
   });
 });
 
-// ---------- Tab: analogs ----------
+// ==================================================
+// TAB: ANALOGS
+// ==================================================
 $("#analogs-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target;
@@ -206,16 +314,18 @@ $("#analogs-form").addEventListener("submit", (e) => {
   });
 });
 
-// ---------- Tab: compare ----------
+// ==================================================
+// TAB: COMPARE (uses the current project's selection)
+// ==================================================
 $("#compare-btn").addEventListener("click", (e) => {
   const box = $("#compare-result");
-  const last = loadJSON("mm_last_select", null);
-  if (!last?.materials) { showError(box, new Error("no_selection")); return; }
-  if (last.materials.length < 2) { showError(box, new Error("not_enough_options")); return; }
+  const sel = getCurrent().selection;
+  if (!sel?.options) { showError(box, new Error("no_selection")); return; }
+  if (sel.options.length < 2) { showError(box, new Error("not_enough_options")); return; }
   busy(e.currentTarget, async () => {
     showLoading(box);
     try {
-      const data = await api("/api/compare", { lang, project: last.project, materials: last.materials });
+      const data = await api("/api/compare", { lang, project: sel.project, materials: sel.options.map((o) => o.name) });
       box.replaceChildren(
         el("p", { class: "muted", text: data.materials.join(" · ") }),
         el("div", { class: "plain", text: data.answer }));
@@ -223,12 +333,17 @@ $("#compare-btn").addEventListener("click", (e) => {
   });
 });
 
-// ---------- Tab: estimate ----------
-function formatMoney(value) {
-  const n = Number(value);
-  const locale = { ru: "ru-RU", kk: "kk-KZ", en: "en-US" }[lang];
-  const txt = n.toLocaleString(locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
-  return `${txt} ₸`;
+// ==================================================
+// TAB: ESTIMATE
+// ==================================================
+function prefillEstimate(material, quantity) {
+  const f = $("#estimate-form");
+  f.material.value = material;
+  f.quantity.value = quantity;
+  f.price.value = "";
+  $("#estimate-result").replaceChildren(el("p", { class: "summary", text: t("estimate.prefilled") }));
+  showTab("estimate");
+  f.price.focus();
 }
 
 $("#estimate-form").addEventListener("submit", (e) => {
@@ -242,6 +357,9 @@ $("#estimate-form").addEventListener("submit", (e) => {
         quantity: f.quantity.value.trim(),
         price: f.price.value.trim(),
       });
+      if (d.total !== null) {
+        updateCurrent((p) => p.estimates.unshift({ material: d.material, quantity: d.quantity, price: d.price, total: d.total, date: nowText() }));
+      }
       box.replaceChildren(el("div", { class: "results" }, el("div", { class: "option" },
         el("h3", { text: d.material }),
         el("div", { text: `${t("estimate.quantity")}: ${d.quantity}` }),
@@ -256,69 +374,14 @@ $("#estimate-form").addEventListener("submit", (e) => {
   });
 });
 
-// ---------- Tab: AI chat ----------
-let chat = [];
-
-function renderChat() {
-  $("#chat-log").replaceChildren(...chat.map((m) => el("div", { class: `msg ${m.role}`, text: m.content })));
-  $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
-}
-
-$("#chat-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = e.target;
-  const q = f.q.value.trim();
-  if (!q) return;
-  chat.push({ role: "user", content: q });
-  f.q.value = "";
-  renderChat();
-  const thinking = el("div", { class: "msg assistant loading" }, el("div", { class: "spinner" }), t("loading"));
-  $("#chat-log").append(thinking);
-
-  busy(f.querySelector("button[type=submit]"), async () => {
-    try {
-      const data = await api("/api/chat", { lang, messages: chat.slice(-30) });
-      chat.push({ role: "assistant", content: data.answer });
-      renderChat();
-    } catch (err) {
-      thinking.replaceWith(el("div", { class: "msg assistant error", text: I18N[lang].errors[err.message] || t("errors.generic") }));
-      chat.pop(); // let the user resend the same question
-      f.q.value = q;
-    }
-  });
-});
-
-// Enter sends, Shift+Enter makes a new line.
-$("#chat-form textarea").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#chat-form").requestSubmit(); }
-});
-$("#chat-clear").addEventListener("click", () => { chat = []; renderChat(); });
-
-// ---------- Tab: history ----------
-function loadHistory() {
-  const box = $("#history-list");
-  const items = loadJSON("mm_history", []);
-  if (!Array.isArray(items) || !items.length) {
-    box.replaceChildren(el("p", { class: "muted", text: t("history.empty") }));
-    return;
-  }
-  box.replaceChildren(...items.map((it, i) => el("div", { class: "history-item" },
-    el("strong", { text: `${i + 1}. ${it.material}` }),
-    el("div", { class: "muted small", text: `${it.date} · ${it.project?.building ?? ""} · ${it.project?.purpose ?? ""}` }))));
-}
-
-// ---------- Tabs ----------
-$("#tabs").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-tab]");
-  if (!btn) return;
-  $$("#tabs button").forEach((b) => b.classList.toggle("active", b === btn));
-  $$("main .panel").forEach((p) => (p.hidden = p.id !== `tab-${btn.dataset.tab}`));
-  if (btn.dataset.tab === "history") loadHistory();
-});
-
-// ---------- Start ----------
+// ==================================================
+// START
+// ==================================================
 $$("[data-pick-lang]").forEach((b) => b.addEventListener("click", () => setLanguage(b.dataset.pickLang)));
 $("#lang-switch").addEventListener("change", (e) => setLanguage(e.target.value));
 
-if (lang && I18N[lang]) setLanguage(lang);
-else $("#lang-screen").hidden = false;   // first visit: ask for the language
+// Runs after all feature scripts have loaded (they register hooks first).
+window.addEventListener("DOMContentLoaded", () => {
+  if (lang && I18N[lang]) setLanguage(lang);
+  else $("#lang-screen").hidden = false;   // first visit: ask for the language
+});

@@ -40,12 +40,13 @@
     </header>
 
     <nav class="tabs" id="tabs">
-      <button data-tab="select"   class="active">🏗 <span data-i18n="nav.select"></span></button>
+      <button data-tab="select" class="active">🏗 <span data-i18n="nav.select"></span></button>
       <button data-tab="analogs">🔄 <span data-i18n="nav.analogs"></span></button>
       <button data-tab="compare">⚖️ <span data-i18n="nav.compare"></span></button>
+      <button data-tab="calc">📐 <span data-i18n="nav.calc"></span></button>
       <button data-tab="estimate">💰 <span data-i18n="nav.estimate"></span></button>
-      <button data-tab="chat">💬 <span data-i18n="nav.chat"></span></button>
-      <button data-tab="history">📚 <span data-i18n="nav.history"></span></button>
+      <button data-tab="photo">📷 <span data-i18n="nav.photo"></span></button>
+      <button data-tab="projects">💾 <span data-i18n="nav.projects"></span></button>
     </nav>
 
     <main>
@@ -104,6 +105,19 @@
         <div id="compare-result"></div>
       </section>
 
+      <!-- ---------- Quantity calculator (form is built by calc.js) ---------- -->
+      <section id="tab-calc" class="panel" hidden>
+        <h2 data-i18n="calc.title"></h2>
+        <form id="calc-form" class="form">
+          <label><span data-i18n="calc.type"></span>
+            <select name="type" id="calc-type"></select>
+          </label>
+          <div id="calc-fields" class="calc-fields"></div>
+          <button type="submit" class="primary" data-i18n="calc.submit"></button>
+        </form>
+        <div id="calc-result"></div>
+      </section>
+
       <!-- ---------- Estimate ---------- -->
       <section id="tab-estimate" class="panel" hidden>
         <h2 data-i18n="estimate.title"></h2>
@@ -124,33 +138,114 @@
         <div id="estimate-result"></div>
       </section>
 
-      <!-- ---------- AI chat ---------- -->
-      <section id="tab-chat" class="panel chat-panel" hidden>
-        <div class="chat-head">
-          <div>
-            <h2 data-i18n="chat.title"></h2>
-            <p class="muted small" data-i18n="chat.hint"></p>
-          </div>
-          <button id="chat-clear" class="ghost" data-i18n="chat.clear"></button>
-        </div>
-        <div id="chat-log" class="chat-log"></div>
-        <form id="chat-form" class="chat-form">
-          <textarea name="q" rows="2" required maxlength="4000" data-i18n-ph="chat.placeholder"></textarea>
-          <button type="submit" class="primary" data-i18n="chat.send"></button>
+      <!-- ---------- Photo analysis ---------- -->
+      <section id="tab-photo" class="panel" hidden>
+        <h2 data-i18n="photo.title"></h2>
+        <p class="muted" data-i18n="photo.hint"></p>
+        <form id="photo-form" class="form">
+          <label class="photo-drop">
+            <input type="file" name="file" accept="image/*" capture="environment" hidden>
+            <img id="photo-preview" alt="" hidden>
+            <span id="photo-pick-label" data-i18n="photo.pick"></span>
+          </label>
+          <label><span data-i18n="photo.question"></span>
+            <input name="question" data-i18n-ph="photo.questionHint" maxlength="500">
+          </label>
+          <button type="submit" class="primary" data-i18n="photo.submit" disabled></button>
         </form>
+        <div id="photo-result"></div>
       </section>
 
-      <!-- ---------- History ---------- -->
-      <section id="tab-history" class="panel" hidden>
-        <h2 data-i18n="history.title"></h2>
-        <div id="history-list"></div>
+      <!-- ---------- Projects (built by projects.js) ---------- -->
+      <section id="tab-projects" class="panel" hidden>
+        <h2 data-i18n="projects.title"></h2>
+        <div id="shared-project"></div>
+        <div id="projects-view"></div>
       </section>
     </main>
+  </div>
+
+  <!-- ===== Floating cat assistant (animated by cat.js + style.css) ===== -->
+  <div id="cat-widget" class="cat-widget" hidden>
+    <div id="cat-chat" class="cat-chat" hidden>
+      <div class="cat-chat-head">
+        <div>
+          <strong data-i18n="cat.title"></strong>
+          <div class="muted small" data-i18n="cat.hint"></div>
+        </div>
+        <div class="cat-chat-actions">
+          <button id="cat-clear" class="ghost small" data-i18n="cat.clear"></button>
+          <button id="cat-close" class="ghost small" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="cat-chips" class="chips"></div>
+      <div id="cat-log" class="chat-log"></div>
+      <form id="cat-form" class="chat-form">
+        <textarea name="q" rows="1" required maxlength="4000" data-i18n-ph="cat.placeholder"></textarea>
+        <button type="submit" class="primary" aria-label="Send">➤</button>
+      </form>
+    </div>
+
+    <div id="cat-bubble" class="cat-bubble" hidden></div>
+
+    <button id="cat" class="cat calm" aria-label="AI assistant">
+      <svg viewBox="0 0 120 140" width="96" height="112" aria-hidden="true">
+        <ellipse class="cat-shadow" cx="60" cy="134" rx="34" ry="5"/>
+        <g class="cat-all">
+          <!-- tail -->
+          <g class="cat-tail">
+            <path d="M86 118 C112 116 116 92 104 78" fill="none" stroke="#e8902a" stroke-width="9" stroke-linecap="round"/>
+            <path d="M104 78 C102 74 100 72 98 71" fill="none" stroke="#5b3a1a" stroke-width="9" stroke-linecap="round"/>
+          </g>
+          <!-- body -->
+          <ellipse cx="60" cy="104" rx="31" ry="27" fill="#f2a23a"/>
+          <ellipse cx="60" cy="110" rx="17" ry="17" fill="#fde3b8"/>
+          <path d="M40 92 q6 4 0 9 M80 92 q-6 4 0 9" stroke="#d9822a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- feet -->
+          <ellipse cx="45" cy="129" rx="10" ry="6" fill="#f7b85a"/>
+          <ellipse cx="75" cy="129" rx="10" ry="6" fill="#f7b85a"/>
+          <!-- left arm -->
+          <ellipse cx="38" cy="112" rx="7" ry="11" fill="#f7b85a"/>
+          <!-- right arm (waves) -->
+          <g class="cat-arm">
+            <ellipse cx="82" cy="112" rx="7" ry="11" fill="#f7b85a"/>
+          </g>
+          <!-- head -->
+          <g class="cat-head">
+            <g class="cat-ear-l"><path d="M33 42 L36 12 L56 30 Z" fill="#f2a23a"/><path d="M38 36 L39 20 L50 30 Z" fill="#f7a9b5"/></g>
+            <g class="cat-ear-r"><path d="M87 42 L84 12 L64 30 Z" fill="#f2a23a"/><path d="M82 36 L81 20 L70 30 Z" fill="#f7a9b5"/></g>
+            <circle cx="60" cy="54" r="30" fill="#f2a23a"/>
+            <path d="M52 27 q8 6 16 0 M54 33 q6 4 12 0" stroke="#d9822a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- hard hat -->
+            <path d="M33 34 Q60 2 87 34 Z" fill="#ffcc1a"/>
+            <rect x="27" y="32" width="66" height="6" rx="3" fill="#f0b400"/>
+            <rect x="57" y="12" width="6" height="21" rx="3" fill="#f0b400"/>
+            <!-- eyes -->
+            <g class="cat-eyes">
+              <ellipse cx="48" cy="54" rx="5.5" ry="7" fill="#2b1d12"/>
+              <ellipse cx="72" cy="54" rx="5.5" ry="7" fill="#2b1d12"/>
+              <circle cx="50" cy="51" r="2" fill="#fff"/>
+              <circle cx="74" cy="51" r="2" fill="#fff"/>
+            </g>
+            <ellipse cx="40" cy="65" rx="5" ry="3" fill="#f7a9b5" opacity=".7"/>
+            <ellipse cx="80" cy="65" rx="5" ry="3" fill="#f7a9b5" opacity=".7"/>
+            <path d="M57 62 L63 62 L60 66 Z" fill="#e06b7d"/>
+            <path class="cat-mouth" d="M60 66 q-4 5 -8 1 M60 66 q4 5 8 1" stroke="#5b3a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M30 60 L44 62 M30 67 L44 66 M90 60 L76 62 M90 67 L76 66" stroke="#5b3a1a" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <span class="cat-zzz" aria-hidden="true">z<sup>z</sup></span>
+    </button>
   </div>
 
   <div id="toast" class="toast" hidden></div>
 
   <script src="/static/i18n.js"></script>
   <script src="/static/app.js"></script>
+  <script src="/static/calc.js"></script>
+  <script src="/static/photo.js"></script>
+  <script src="/static/projects.js"></script>
+  <script src="/static/cat.js"></script>
 </body>
 </html>
