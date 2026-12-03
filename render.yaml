@@ -1,0 +1,16 @@
+# Render "Blueprint": tells Render how to run this app.
+services:
+  - type: web
+    name: materialmatch-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false   # Render asks you to paste it once; never stored in Git

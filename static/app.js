@@ -25,14 +25,20 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-// A random id per browser, so each visitor has their own history.
-function userId() {
-  let id = store("mm_user");
-  if (!id) {
-    id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9-]/g, "");
-    store("mm_user", id);
-  }
-  return id;
+// History and the last selection are kept in this browser (localStorage),
+// so they survive server restarts and each person sees only their own.
+function loadJSON(key, fallback) {
+  try { return JSON.parse(store(key)) ?? fallback; } catch { return fallback; }
+}
+function saveJSON(key, value) { store(key, JSON.stringify(value)); }
+
+function addToHistory(material, project) {
+  const items = loadJSON("mm_history", []);
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  items.unshift({ material, project, date });
+  saveJSON("mm_history", items.slice(0, 100));
 }
 
 // ---------- Language ----------
@@ -163,17 +169,16 @@ $("#select-form").addEventListener("submit", (e) => {
   busy(f.querySelector("button[type=submit]"), async () => {
     showLoading(box);
     try {
-      const data = await api("/api/select", { user_id: userId(), lang, project });
+      const data = await api("/api/select", { lang, project });
       lastProject = project;
+      saveJSON("mm_last_select", { project, materials: data.options.map((o) => o.name) });
       const cards = data.options.map((opt) => {
         const btn = el("button", { class: "primary choose", text: t("result.choose") });
-        btn.addEventListener("click", async () => {
-          try {
-            await api("/api/choose", { user_id: userId(), material: opt.name, project: lastProject });
-            btn.textContent = t("result.chosen");
-            btn.disabled = true;
-            toast(t("result.savedToast"));
-          } catch (err) { toast(I18N[lang].errors[err.message] || t("errors.generic")); }
+        btn.addEventListener("click", () => {
+          addToHistory(opt.name, lastProject);
+          btn.textContent = t("result.chosen");
+          btn.disabled = true;
+          toast(t("result.savedToast"));
         });
         return optionCard(opt, data.best.name, btn);
       });
@@ -191,7 +196,7 @@ $("#analogs-form").addEventListener("submit", (e) => {
     showLoading(box);
     try {
       const data = await api("/api/analogs", {
-        user_id: userId(), lang,
+        lang,
         material: f.material.value.trim(),
         preferences: f.preferences.value.trim() || t("select.noPreference"),
       });
@@ -204,10 +209,13 @@ $("#analogs-form").addEventListener("submit", (e) => {
 // ---------- Tab: compare ----------
 $("#compare-btn").addEventListener("click", (e) => {
   const box = $("#compare-result");
+  const last = loadJSON("mm_last_select", null);
+  if (!last?.materials) { showError(box, new Error("no_selection")); return; }
+  if (last.materials.length < 2) { showError(box, new Error("not_enough_options")); return; }
   busy(e.currentTarget, async () => {
     showLoading(box);
     try {
-      const data = await api("/api/compare", { user_id: userId(), lang });
+      const data = await api("/api/compare", { lang, project: last.project, materials: last.materials });
       box.replaceChildren(
         el("p", { class: "muted", text: data.materials.join(" · ") }),
         el("div", { class: "plain", text: data.answer }));
@@ -230,7 +238,6 @@ $("#estimate-form").addEventListener("submit", (e) => {
   busy(f.querySelector("button[type=submit]"), async () => {
     try {
       const d = await api("/api/estimate", {
-        user_id: userId(),
         material: f.material.value.trim(),
         quantity: f.quantity.value.trim(),
         price: f.price.value.trim(),
@@ -270,7 +277,7 @@ $("#chat-form").addEventListener("submit", (e) => {
 
   busy(f.querySelector("button[type=submit]"), async () => {
     try {
-      const data = await api("/api/chat", { user_id: userId(), lang, messages: chat.slice(-30) });
+      const data = await api("/api/chat", { lang, messages: chat.slice(-30) });
       chat.push({ role: "assistant", content: data.answer });
       renderChat();
     } catch (err) {
@@ -288,16 +295,16 @@ $("#chat-form textarea").addEventListener("keydown", (e) => {
 $("#chat-clear").addEventListener("click", () => { chat = []; renderChat(); });
 
 // ---------- Tab: history ----------
-async function loadHistory() {
+function loadHistory() {
   const box = $("#history-list");
-  showLoading(box);
-  try {
-    const { items } = await api(`/api/history?user_id=${encodeURIComponent(userId())}`);
-    if (!items.length) { box.replaceChildren(el("p", { class: "muted", text: t("history.empty") })); return; }
-    box.replaceChildren(...items.map((it, i) => el("div", { class: "history-item" },
-      el("strong", { text: `${i + 1}. ${it.material}` }),
-      el("div", { class: "muted small", text: `${it.date} · ${it.project.building} · ${it.project.purpose}` }))));
-  } catch (err) { showError(box, err); }
+  const items = loadJSON("mm_history", []);
+  if (!Array.isArray(items) || !items.length) {
+    box.replaceChildren(el("p", { class: "muted", text: t("history.empty") }));
+    return;
+  }
+  box.replaceChildren(...items.map((it, i) => el("div", { class: "history-item" },
+    el("strong", { text: `${i + 1}. ${it.material}` }),
+    el("div", { class: "muted small", text: `${it.date} · ${it.project?.building ?? ""} · ${it.project?.purpose ?? ""}` }))));
 }
 
 // ---------- Tabs ----------

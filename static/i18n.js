@@ -74,6 +74,7 @@ const I18N = {
       not_enough_options: "В последнем подборе меньше двух вариантов — сравнивать нечего.",
       required: "Заполните обязательные поля.",
       generic: "Что-то пошло не так. Попробуйте ещё раз.",
+      too_many_requests: "Слишком много запросов. Подождите несколько минут.",
     },
   },
 
@@ -148,6 +149,7 @@ const I18N = {
       not_enough_options: "Соңғы таңдауда екіден аз нұсқа бар — салыстыратын ештеңе жоқ.",
       required: "Міндетті өрістерді толтырыңыз.",
       generic: "Бірдеңе дұрыс болмады. Қайталап көріңіз.",
+      too_many_requests: "Сұраулар тым көп. Бірнеше минут күтіңіз.",
     },
   },
 
@@ -222,6 +224,7 @@ const I18N = {
       not_enough_options: "Your last selection has fewer than two options — nothing to compare.",
       required: "Please fill in the required fields.",
       generic: "Something went wrong. Please try again.",
+      too_many_requests: "Too many requests. Please wait a few minutes.",
     },
   },
 };
