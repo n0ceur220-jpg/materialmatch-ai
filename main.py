@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import images
 import prompts
 from ai import VISION_MODEL, AIError, ask_ai, ask_ai_json
 
@@ -61,14 +62,22 @@ def client_ip(request: Request):
     return request.client.host if request.client else "unknown"
 
 
-def ai_rate_limit(request: Request):
+def _limit(request, bucket, limit, window):
     now = time.monotonic()
-    calls = _recent_calls[client_ip(request)]
-    while calls and now - calls[0] > AI_WINDOW:
+    calls = _recent_calls[(bucket, client_ip(request))]
+    while calls and now - calls[0] > window:
         calls.popleft()
-    if len(calls) >= AI_LIMIT:
+    if len(calls) >= limit:
         raise HTTPException(status_code=429, detail="too_many_requests")
     calls.append(now)
+
+
+def ai_rate_limit(request: Request):
+    _limit(request, "ai", AI_LIMIT, AI_WINDOW)
+
+
+def image_rate_limit(request: Request):
+    _limit(request, "img", 150, 600)
 
 
 # ==================================================
@@ -118,6 +127,11 @@ def plain(answer):
     answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)
     answer = re.sub(r"^#{1,6}\s*", "", answer, flags=re.M)
     return answer
+
+
+def image_query(value):
+    """Short English photo search words from the AI, letters and spaces only."""
+    return re.sub(r"[^a-z ]", "", text(value, 60).lower()).strip()
 
 
 def best_of(raw):
@@ -203,6 +217,7 @@ async def select_materials(req: SelectRequest):
                 "pros": text_list(item.get("pros")),
                 "cons": text_list(item.get("cons")),
                 "why": text(item.get("why")),
+                "image_query": image_query(item.get("image_query")),
             })
     if not options:
         raise HTTPException(status_code=502, detail="ai_bad_answer")
@@ -229,6 +244,7 @@ async def find_analogs(req: AnalogRequest):
                 "pros": text_list(item.get("pros")),
                 "cons": text_list(item.get("cons")),
                 "when": text(item.get("when")),
+                "image_query": image_query(item.get("image_query")),
             })
     if not analogs:
         raise HTTPException(status_code=502, detail="ai_bad_answer")
@@ -311,6 +327,15 @@ async def analyze_photo(req: PhotoRequest):
     if not (result["material"] or result["description"]):
         raise HTTPException(status_code=502, detail="ai_bad_answer")
     return result
+
+
+@app.get("/api/image", dependencies=[Depends(image_rate_limit)])
+async def material_image(q: str):
+    """A real photo of a material from Wikimedia Commons (or null)."""
+    q = re.sub(r"[^a-z ]", "", q.lower()).strip()[:60]
+    if len(q) < 3:
+        raise HTTPException(status_code=400, detail="bad_query")
+    return {"image": await images.find_image(q)}
 
 
 @app.get("/healthz")

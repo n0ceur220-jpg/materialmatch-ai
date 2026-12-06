@@ -52,7 +52,8 @@ Reply with a JSON object exactly in this shape:
       "description": "1-2 sentences",
       "pros": ["advantage", "..."],
       "cons": ["disadvantage", "..."],
-      "why": "why it suits this project"
+      "why": "why it suits this project",
+      "image_query": "2-3 common ENGLISH words for a photo search of this material, generic not brand, e.g. aerated concrete block, metal roof, mineral wool"
     }}
   ],
   "best": {{
@@ -78,7 +79,8 @@ Reply with a JSON object exactly in this shape:
       "differences": "main differences from the original",
       "pros": ["advantage", "..."],
       "cons": ["disadvantage", "..."],
-      "when": "when it is worth choosing"
+      "when": "when it is worth choosing",
+      "image_query": "2-3 common ENGLISH words for a photo search of this material, generic not brand, e.g. aerated concrete block, metal roof, mineral wool"
     }}
   ],
   "best": {{

@@ -2,7 +2,7 @@
 // - Idle: after a few seconds without activity it dances, waves, stretches,
 //   and eventually falls asleep. Any activity wakes it up.
 // - Click: "blep" - squeezes its eyes shut and sticks its tongue out, then opens / closes the chat.
-// - Dance: copied from the dancing-cat meme (two poses, snapping back and forth).
+// - Dance: copied from the kitten video (paws out wide, waddling from foot to foot).
 // - While the AI is working anywhere in the app, it shows a "thinking" pose.
 // - The chat knows the user's current project (sent as context).
 // Animations themselves are CSS classes in style.css.
@@ -199,3 +199,11 @@ setInterval(() => {
 
 // A shared link pasted into an already-open tab.
 window.addEventListener("hashchange", () => { sharedChecked = false; openSharedLink(); });
+
+// Every "Ask Bricky" button (header, hero, "How it works" cards) opens the chat with a blep.
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".ask-cat")) return;
+  catBubble.hidden = true;
+  playOnce("blep", 1800);
+  toggleChat(true);
+});

@@ -108,7 +108,16 @@ async function api(path, body) {
 }
 
 function showLoading(box) {
-  box.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), t("loading")));
+  const msgs = I18N[lang].loadingMsgs || [t("loading")];
+  let i = Math.floor(Math.random() * msgs.length);
+  const msg = el("span", { class: "loading-msg", text: msgs[i] });
+  box.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), msg));
+  // swap the message every 1.6 s while it's still on screen
+  const timer = setInterval(() => {
+    if (!msg.isConnected) return clearInterval(timer);
+    i = (i + 1) % msgs.length;
+    msg.textContent = msgs[i];
+  }, 1600);
 }
 function showError(box, err) {
   box.replaceChildren(el("p", { class: "error", text: errText(err) }));
@@ -203,13 +212,111 @@ const tabHooks = {};
 const onTab = (name, fn) => (tabHooks[name] = fn);
 let currentTab = "select";
 
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function showTab(name) {
   currentTab = name;
-  $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $$("#tabs button").forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
   $$("main .panel").forEach((p) => (p.hidden = p.id !== `tab-${name}`));
+  loadPanelPhoto($(`#tab-${name} .panel-head`));
   tabHooks[name]?.();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  moveTabIndicator(true);
+  // If the page is scrolled past the top of the section, bring the section back into view.
+  const top = sectionsTop();
+  if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
 }
+
+// Page position where the sections start, just under the floating dock.
+function sectionsTop() {
+  return $("main").getBoundingClientRect().top + window.scrollY - $(".dock-bar").offsetHeight - 24;
+}
+function scrollToSections() {
+  window.scrollTo({ top: sectionsTop(), behavior: "smooth" });
+}
+
+// The yellow pill behind the active tab. When the tab changes it first
+// stretches over both tabs, then shrinks onto the new one (a "stretchy" slide).
+let pillAt = null;
+function moveTabIndicator(animate = false) {
+  const active = $("#tabs button.active");
+  if (!active) return;
+  const bar = $("#tab-indicator");
+  const to = { x: active.offsetLeft, w: active.offsetWidth };
+  bar.style.transform = `translateX(${to.x}px)`;
+  bar.style.width = `${to.w}px`;
+  if (animate && pillAt && pillAt.x !== to.x && !reduceMotion && bar.animate) {
+    const x = Math.min(pillAt.x, to.x);
+    const w = Math.max(pillAt.x + pillAt.w, to.x + to.w) - x;
+    bar.animate([
+      { transform: `translateX(${pillAt.x}px)`, width: `${pillAt.w}px` },
+      { transform: `translateX(${x}px)`, width: `${w}px`, offset: 0.45 },
+      { transform: `translateX(${to.x}px)`, width: `${to.w}px` },
+    ], { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  }
+  pillAt = to;
+  if (!animate) return;   // only a real tab change scrolls the dock
+  // keep the newly opened tab visible inside the (sideways scrolling) dock
+  const tabs = $("#tabs");
+  if (active.offsetLeft < tabs.scrollLeft || active.offsetLeft + active.offsetWidth > tabs.scrollLeft + tabs.clientWidth) {
+    tabs.scrollTo({ left: active.offsetLeft - 24, behavior: "smooth" });
+  }
+}
+// Tab labels change width when the window resizes or a font finishes loading
+// (e.g. Cyrillic letters after switching to Russian/Kazakh) - re-measure the pill.
+window.addEventListener("resize", () => moveTabIndicator());
+document.fonts?.ready.then(() => moveTabIndicator());
+document.fonts?.addEventListener?.("loadingdone", () => moveTabIndicator());
+
+// ==================================================
+// SECTION PHOTO BANNERS + "HOW IT WORKS" CARDS
+// ==================================================
+// Each section's banner shows a real material photo (data-photo = what to show).
+// Loaded the first time the section is opened.
+function loadPanelPhoto(head) {
+  if (!head || head.dataset.loaded) return;
+  head.dataset.loaded = "1";
+  fetchImage(head.dataset.photo).then((img) => {
+    if (!img) return;
+    const pic = el("img", { class: "ph-img", src: img.url, alt: "", referrerpolicy: "no-referrer" });
+    pic.onload = () => pic.classList.add("loaded");
+    head.prepend(pic);
+    head.append(el("a", { class: "ph-credit", href: img.page, target: "_blank", rel: "noopener" },
+      el("span", { "data-i18n": "photoBy", text: t("photoBy") }),
+      `: ${img.credit}${img.license ? " · " + img.license : ""}`));
+  });
+}
+
+// Steps for each section come from i18n.js (how.select, how.analogs, ...).
+function renderAsides() {
+  $$(".panel-aside[data-how]").forEach((box) => {
+    const steps = t(`how.${box.dataset.how}`);
+    if (!Array.isArray(steps)) return;
+    box.replaceChildren(
+      el("p", { class: "aside-title", text: t("how.title") }),
+      el("ol", { class: "steps" }, steps.map((s, i) =>
+        el("li", { style: `--i:${i}` }, el("span", { class: "step-n", text: String(i + 1) }), el("span", { text: s })))),
+      el("button", { class: "aside-ask ask-cat", type: "button" },
+        el("span", { class: "paw", text: "🐾" }), el("span", { text: t("how.ask") }), el("span", { class: "arrow", text: "→" })),
+    );
+  });
+}
+onLang(() => {
+  renderAsides();
+  loadPanelPhoto($(`#tab-${currentTab} .panel-head`));
+});
+
+// A soft yellow light follows the pointer over cards (.spot) and the hero.
+document.addEventListener("pointermove", (e) => {
+  const box = e.target.closest?.(".spot, .glow-zone");
+  if (!box) return;
+  const r = box.getBoundingClientRect();
+  box.style.setProperty("--x", `${e.clientX - r.left}px`);
+  box.style.setProperty("--y", `${e.clientY - r.top}px`);
+}, { passive: true });
 
 $("#tabs").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-tab]");
@@ -226,9 +333,10 @@ function field(titleKey, value) {
   return value ? [el("div", { class: "field-title", text: t(titleKey) }), el("div", { text: value })] : null;
 }
 
-function optionCard(item, bestName, extra) {
+function optionCard(item, bestName, extra, index = 0) {
   const isBest = bestName && item.name.toLowerCase() === bestName.toLowerCase();
-  return el("article", { class: "option" + (isBest ? " best" : "") },
+  return el("article", { class: "option spot" + (isBest ? " best" : ""), style: `--i:${index}` },
+    item.image_query ? materialPhoto(item.image_query, item.name) : null,
     el("h3", {}, item.name, isBest ? el("span", { class: "badge", text: t("result.best") }) : null),
     item.description ? el("p", { text: item.description }) : null,
     field("result.differences", item.differences),
@@ -248,6 +356,98 @@ function bestSummary(best) {
     el("strong", { text: `${t("result.best")}: ${best.name}` }),
     best.reason ? el("div", { text: best.reason }) : null);
 }
+
+// ==================================================
+// REAL MATERIAL PHOTOS (Wikimedia Commons via /api/image)
+// ==================================================
+const imageCache = new Map();
+
+function fetchImage(query) {
+  if (!imageCache.has(query)) {
+    imageCache.set(query, fetch(`/api/image?q=${encodeURIComponent(query)}`)
+      .then((r) => (r.ok ? r.json() : { image: null }))
+      .then((d) => d.image)
+      .catch(() => null));
+  }
+  return imageCache.get(query);
+}
+
+// A <figure> that shimmers while loading, then fades + un-blurs the photo in.
+function materialPhoto(query, alt) {
+  const fig = el("figure", { class: "card-img" });
+  fetchImage(query).then((img) => {
+    if (!img) { fig.classList.add("none"); return; }
+    const pic = el("img", { src: img.url, alt: alt || query, loading: "lazy", referrerpolicy: "no-referrer" });
+    pic.onload = () => fig.classList.add("loaded");
+    pic.onerror = () => fig.classList.add("none");
+    fig.append(pic, el("figcaption", {},
+      `${t("photoBy")}: `,
+      el("a", { href: img.page, target: "_blank", rel: "noopener", text: img.credit }),
+      img.license ? ` · ${img.license}` : ""));
+  });
+  return fig;
+}
+
+// Little yellow confetti burst from an element.
+function confetti(from) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = from.getBoundingClientRect();
+  const colors = ["#f5c518", "#ffe27a", "#ffffff", "#c99e00"];
+  for (let i = 0; i < 26; i++) {
+    const c = el("span", { class: "confetti" });
+    c.style.left = `${r.left + r.width / 2}px`;
+    c.style.top = `${r.top + r.height / 2}px`;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--dx", `${(Math.random() - 0.5) * 260}px`);
+    c.style.setProperty("--dy", `${-60 - Math.random() * 160}px`);
+    c.style.setProperty("--r", `${Math.random() * 720}deg`);
+    document.body.append(c);
+    setTimeout(() => c.remove(), 1200);
+  }
+}
+
+// ==================================================
+// HERO: animated headline, material photo tiles, scrolling ribbon
+// ==================================================
+const HERO_TILES = [
+  ["brick", "red brick wall"], ["concrete", "concrete wall texture"], ["wood", "timber cladding facade"],
+  ["glass", "glass curtain wall facade"], ["stone", "natural stone wall"], ["metal", "corten steel facade"],
+];
+
+function renderHero() {
+  // headline: every word slides up from behind a mask, one after another
+  const words = t("hero.title").split(" ");
+  $("#hero-title").replaceChildren(...words.flatMap((w, i) => [
+    el("span", { class: "w" }, el("span", { style: `--i:${i}`, text: w })), " "]));
+
+  $("#hero-tiles").replaceChildren(...HERO_TILES.map(([key, query], i) => {
+    const tile = el("button", { class: "tile", style: `--i:${i}`, type: "button" },
+      el("span", { text: t(`tiles.${key}`) }), el("i", { class: "tile-go", "aria-hidden": "true", text: "↗" }));
+    fetchImage(query).then((img) => {
+      if (!img) return;
+      const pic = el("img", { src: img.url, alt: "", referrerpolicy: "no-referrer" });
+      pic.onload = () => pic.classList.add("loaded");
+      tile.prepend(pic);
+      tile.title = `${t("photoBy")}: ${img.credit}${img.license ? " · " + img.license : ""}`;
+    });
+    tile.addEventListener("click", () => {
+      const f = $("#analogs-form");
+      f.material.value = t(`tiles.${key}`);
+      showTab("analogs");
+      scrollToSections();
+      f.preferences.focus({ preventScroll: true });
+    });
+    return tile;
+  }));
+
+  // the ribbon is the list twice, so it can loop seamlessly
+  const items = I18N[lang].ribbon.flatMap((r) => [el("span", { text: r }), el("span", { class: "star", text: "✦" })]);
+  $("#ribbon").replaceChildren(...items, ...items.map((n) => n.cloneNode(true)));
+  moveTabIndicator();
+}
+
+$("#hero-start").addEventListener("click", () => { showTab("select"); scrollToSections(); });
+onLang(renderHero);
 
 // ==================================================
 // TAB: MATERIAL SELECTION
@@ -278,15 +478,17 @@ $("#select-form").addEventListener("submit", (e) => {
     try {
       const data = await api("/api/select", { lang, project });
       updateCurrent((p) => { p.selection = { project, options: data.options, best: data.best, date: nowText() }; });
+      let cards_i = 0;
       const cards = data.options.map((opt) => {
         const btn = el("button", { class: "primary choose", text: t("result.choose") });
         btn.addEventListener("click", () => {
           updateCurrent((p) => p.chosen.unshift({ material: opt.name, date: nowText() }));
           btn.textContent = t("result.chosen");
           btn.disabled = true;
+          confetti(btn);
           toast(t("result.savedToast"));
         });
-        return optionCard(opt, data.best.name, btn);
+        return optionCard(opt, data.best.name, btn, cards_i++);
       });
       box.replaceChildren(el("div", { class: "results" }, cards, bestSummary(data.best)));
     } catch (err) { showError(box, err); }
@@ -309,7 +511,7 @@ $("#analogs-form").addEventListener("submit", (e) => {
         preferences: f.preferences.value.trim() || t("select.noPreference"),
       });
       box.replaceChildren(el("div", { class: "results" },
-        data.analogs.map((a) => optionCard(a, data.best.name)), bestSummary(data.best)));
+        data.analogs.map((a, i) => optionCard(a, data.best.name, null, i)), bestSummary(data.best)));
     } catch (err) { showError(box, err); }
   });
 });
@@ -379,6 +581,9 @@ $("#estimate-form").addEventListener("submit", (e) => {
 // ==================================================
 $$("[data-pick-lang]").forEach((b) => b.addEventListener("click", () => setLanguage(b.dataset.pickLang)));
 $("#lang-switch").addEventListener("change", (e) => setLanguage(e.target.value));
+
+// Always start at the top, so the hero animation is seen.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 // Runs after all feature scripts have loaded (they register hooks first).
 window.addEventListener("DOMContentLoaded", () => {

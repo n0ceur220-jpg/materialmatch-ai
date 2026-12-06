@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaterialMatch AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -11,7 +14,7 @@
   <!-- ===== Language picker (shown first, until a language is chosen) ===== -->
   <div id="lang-screen" class="lang-screen" hidden>
     <div class="lang-card">
-      <div class="logo">🏗</div>
+      <div class="brand-mark big">M</div>
       <h1>MaterialMatch AI</h1>
       <p class="muted">Тілді таңдаңыз · Выберите язык · Choose your language</p>
       <div class="lang-buttons">
@@ -26,33 +29,84 @@
   <div id="app" hidden>
     <header class="topbar">
       <div class="brand">
-        <span class="logo-sm">🏗</span>
-        <div>
-          <strong>MaterialMatch AI</strong>
-          <div class="muted small" data-i18n="tagline"></div>
-        </div>
+        <span class="brand-mark">M</span>
+        <strong>MaterialMatch<span class="accent"> AI</span></strong>
       </div>
-      <select id="lang-switch" aria-label="Language">
-        <option value="kk">Қазақша</option>
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
-      </select>
+      <div class="top-actions">
+        <select id="lang-switch" aria-label="Language">
+          <option value="kk">Қазақша</option>
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+        <button class="pill ask-cat" id="top-ask" data-i18n="hero.cta2"></button>
+      </div>
     </header>
 
-    <nav class="tabs" id="tabs">
-      <button data-tab="select" class="active">🏗 <span data-i18n="nav.select"></span></button>
-      <button data-tab="analogs">🔄 <span data-i18n="nav.analogs"></span></button>
-      <button data-tab="compare">⚖️ <span data-i18n="nav.compare"></span></button>
-      <button data-tab="calc">📐 <span data-i18n="nav.calc"></span></button>
-      <button data-tab="estimate">💰 <span data-i18n="nav.estimate"></span></button>
-      <button data-tab="photo">📷 <span data-i18n="nav.photo"></span></button>
-      <button data-tab="projects">💾 <span data-i18n="nav.projects"></span></button>
-    </nav>
+    <!-- ===== Hero ===== -->
+    <section class="hero glow-zone">
+      <div class="hero-text">
+        <p class="eyebrow reveal" data-i18n="hero.eyebrow"></p>
+        <h1 class="hero-title" id="hero-title"></h1>
+        <p class="hero-sub reveal" style="--d:.5s" data-i18n="hero.sub"></p>
+        <div class="hero-ctas reveal" style="--d:.65s">
+          <button class="pill big" id="hero-start" data-i18n="hero.cta1"></button>
+          <button class="pill ghost-pill big ask-cat" id="hero-ask" data-i18n="hero.cta2"></button>
+        </div>
+      </div>
+      <div class="hero-tiles" id="hero-tiles"></div>
+      <p class="muted small tiles-hint reveal" style="--d:.9s" data-i18n="hero.tilesHint"></p>
+    </section>
+
+    <div class="ribbon" aria-hidden="true"><div class="ribbon-track" id="ribbon"></div></div>
+
+    <!-- ===== Floating dock with the sections (sticks to the top while scrolling) ===== -->
+    <div class="dock-bar">
+      <div class="dock">
+        <nav class="tabs" id="tabs" aria-label="Sections">
+          <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+          <button data-tab="select" class="active" aria-current="page">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9Z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>
+            <span data-i18n="nav.select"></span>
+          </button>
+          <button data-tab="analogs">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14.5"/><path d="M15 4.5 18.5 8 15 11.5"/><path d="M20 16H5.5"/><path d="M9 12.5 5.5 16 9 19.5"/></svg>
+            <span data-i18n="nav.analogs"></span>
+          </button>
+          <button data-tab="compare">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7Z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0l-3-7Z"/></svg>
+            <span data-i18n="nav.compare"></span>
+          </button>
+          <button data-tab="calc">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
+            <span data-i18n="nav.calc"></span>
+          </button>
+          <button data-tab="estimate">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+            <span data-i18n="nav.estimate"></span>
+          </button>
+          <button data-tab="photo">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.8-3h6l1.8 3H20v11H4V8Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+            <span data-i18n="nav.photo"></span>
+          </button>
+          <button data-tab="projects">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/></svg>
+            <span data-i18n="nav.projects"></span>
+          </button>
+        </nav>
+      </div>
+    </div>
 
     <main>
       <!-- ---------- Material selection ---------- -->
+      <!-- Every section: photo banner (data-photo = which material photo), the form,
+           a "How it works" card (data-how = which steps), then the results. -->
       <section id="tab-select" class="panel">
-        <h2 data-i18n="select.title"></h2>
+        <header class="panel-head" data-photo="timber frame house">
+          <p class="eyebrow">01 — <span data-i18n="nav.select"></span></p>
+          <h2 data-i18n="select.title"></h2>
+        </header>
+        <div class="panel-body">
+        <div class="panel-main">
         <form id="select-form" class="form">
           <label><span data-i18n="select.building" class="req"></span>
             <select name="building" data-options="select.buildings" required></select>
@@ -79,12 +133,20 @@
 
           <button type="submit" class="primary" data-i18n="select.submit"></button>
         </form>
-        <div id="select-result"></div>
+        </div>
+        <aside class="panel-aside spot" data-how="select"></aside>
+        </div>
+        <div id="select-result" class="panel-result"></div>
       </section>
 
       <!-- ---------- Analogs ---------- -->
       <section id="tab-analogs" class="panel" hidden>
-        <h2 data-i18n="analogs.title"></h2>
+        <header class="panel-head" data-photo="glulam timber arches">
+          <p class="eyebrow">02 — <span data-i18n="nav.analogs"></span></p>
+          <h2 data-i18n="analogs.title"></h2>
+        </header>
+        <div class="panel-body">
+        <div class="panel-main">
         <form id="analogs-form" class="form">
           <label><span data-i18n="analogs.material" class="req"></span>
             <input name="material" required data-i18n-ph="analogs.materialHint" maxlength="200">
@@ -94,20 +156,36 @@
           </label>
           <button type="submit" class="primary" data-i18n="analogs.submit"></button>
         </form>
-        <div id="analogs-result"></div>
+        </div>
+        <aside class="panel-aside spot" data-how="analogs"></aside>
+        </div>
+        <div id="analogs-result" class="panel-result"></div>
       </section>
 
       <!-- ---------- Compare ---------- -->
       <section id="tab-compare" class="panel" hidden>
-        <h2 data-i18n="compare.title"></h2>
-        <p class="muted" data-i18n="compare.text"></p>
-        <button id="compare-btn" class="primary" data-i18n="compare.submit"></button>
-        <div id="compare-result"></div>
+        <header class="panel-head" data-photo="glass curtain wall facade">
+          <p class="eyebrow">03 — <span data-i18n="nav.compare"></span></p>
+          <h2 data-i18n="compare.title"></h2>
+        </header>
+        <div class="panel-body">
+        <div class="panel-main">
+        <p class="muted lead" data-i18n="compare.text"></p>
+        <button id="compare-btn" class="primary go" data-i18n="compare.submit"></button>
+        </div>
+        <aside class="panel-aside spot" data-how="compare"></aside>
+        </div>
+        <div id="compare-result" class="panel-result"></div>
       </section>
 
       <!-- ---------- Quantity calculator (form is built by calc.js) ---------- -->
       <section id="tab-calc" class="panel" hidden>
-        <h2 data-i18n="calc.title"></h2>
+        <header class="panel-head" data-photo="aerated concrete block wall">
+          <p class="eyebrow">04 — <span data-i18n="nav.calc"></span></p>
+          <h2 data-i18n="calc.title"></h2>
+        </header>
+        <div class="panel-body">
+        <div class="panel-main">
         <form id="calc-form" class="form">
           <label><span data-i18n="calc.type"></span>
             <select name="type" id="calc-type"></select>
@@ -115,12 +193,20 @@
           <div id="calc-fields" class="calc-fields"></div>
           <button type="submit" class="primary" data-i18n="calc.submit"></button>
         </form>
-        <div id="calc-result"></div>
+        </div>
+        <aside class="panel-aside spot" data-how="calc"></aside>
+        </div>
+        <div id="calc-result" class="panel-result"></div>
       </section>
 
       <!-- ---------- Estimate ---------- -->
       <section id="tab-estimate" class="panel" hidden>
-        <h2 data-i18n="estimate.title"></h2>
+        <header class="panel-head" data-photo="red metal tile roof">
+          <p class="eyebrow">05 — <span data-i18n="nav.estimate"></span></p>
+          <h2 data-i18n="estimate.title"></h2>
+        </header>
+        <div class="panel-body">
+        <div class="panel-main">
         <form id="estimate-form" class="form">
           <label><span data-i18n="estimate.material" class="req"></span>
             <input name="material" required maxlength="200">
@@ -135,13 +221,21 @@
           </div>
           <button type="submit" class="primary" data-i18n="estimate.submit"></button>
         </form>
-        <div id="estimate-result"></div>
+        </div>
+        <aside class="panel-aside spot" data-how="estimate"></aside>
+        </div>
+        <div id="estimate-result" class="panel-result"></div>
       </section>
 
       <!-- ---------- Photo analysis ---------- -->
       <section id="tab-photo" class="panel" hidden>
-        <h2 data-i18n="photo.title"></h2>
-        <p class="muted" data-i18n="photo.hint"></p>
+        <header class="panel-head" data-photo="natural stone wall">
+          <p class="eyebrow">06 — <span data-i18n="nav.photo"></span></p>
+          <h2 data-i18n="photo.title"></h2>
+        </header>
+        <div class="panel-body">
+        <div class="panel-main">
+        <p class="muted lead" data-i18n="photo.hint"></p>
         <form id="photo-form" class="form">
           <label class="photo-drop">
             <input type="file" name="file" accept="image/*" capture="environment" hidden>
@@ -153,14 +247,24 @@
           </label>
           <button type="submit" class="primary" data-i18n="photo.submit" disabled></button>
         </form>
-        <div id="photo-result"></div>
+        </div>
+        <aside class="panel-aside spot" data-how="photo"></aside>
+        </div>
+        <div id="photo-result" class="panel-result"></div>
       </section>
 
       <!-- ---------- Projects (built by projects.js) ---------- -->
       <section id="tab-projects" class="panel" hidden>
-        <h2 data-i18n="projects.title"></h2>
-        <div id="shared-project"></div>
-        <div id="projects-view"></div>
+        <header class="panel-head" data-photo="corten steel facade">
+          <p class="eyebrow">07 — <span data-i18n="nav.projects"></span></p>
+          <h2 data-i18n="projects.title"></h2>
+        </header>
+        <div class="panel-body single">
+          <div class="panel-main">
+            <div id="shared-project"></div>
+            <div id="projects-view"></div>
+          </div>
+        </div>
       </section>
     </main>
   </div>

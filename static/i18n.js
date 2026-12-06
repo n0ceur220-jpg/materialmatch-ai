@@ -6,7 +6,51 @@ const I18N = {
   ru: {
     langName: "Русский",
     tagline: "Подбор строительных материалов с помощью ИИ",
+    hero: {
+      eyebrow: "ИИ-помощник по строительным материалам",
+      title: "Материалы, из которых строят надолго.",
+      sub: "Подбор, сравнение и расчёт строительных материалов для климата Казахстана — за секунды.",
+      cta1: "Подобрать материалы", cta2: "Спросить Кирпичика", tilesHint: "Нажмите на материал, чтобы найти аналоги",
+    },
+    tiles: { brick: "Кирпич", concrete: "Бетон", wood: "Дерево", glass: "Стекло", stone: "Камень", metal: "Металл" },
+    ribbon: ["Газобетон", "Кирпич", "Минеральная вата", "Керамогранит", "Фальцевая кровля", "Клееный брус", "Сэндвич-панели", "Натуральный камень"],
+    loadingMsgs: ["Проверяю кирпичи…", "Семь раз отмеряю…", "Советуюсь с прорабом…", "Замешиваю раствор…"],
+    photoBy: "Фото",
     nav: { select: "Подбор", analogs: "Аналоги", compare: "Сравнить", calc: "Калькулятор", estimate: "Смета", photo: "Фото", projects: "Проекты" },
+    how: {
+      title: "Как это работает",
+      ask: "Сомневаетесь? Спросите Кирпичика",
+      select: [
+        "Выберите тип здания и часть, которую строите",
+        "Укажите площадь, бюджет и желаемый вид — или оставьте пустыми",
+        "ИИ предложит до 3 материалов. Выберите один — он сохранится в проект",
+      ],
+      analogs: [
+        "Введите материал, который хотите заменить",
+        "Укажите, что важно: дешевле, теплее, экологичнее или быстрее в монтаже",
+        "Получите до 3 реальных аналогов и узнайте, когда какой выбрать",
+      ],
+      compare: [
+        "Сначала получите варианты во вкладке «Подбор»",
+        "ИИ сравнит их по прочности, теплу, монтажу и цене",
+        "Узнайте, какой вариант лучше для вашего проекта и почему",
+      ],
+      calc: [
+        "Выберите, что считать: кладку, штукатурку, утеплитель, плитку, краску или бетон",
+        "Введите размеры — точная математика, без догадок ИИ",
+        "Отправьте результат в смету или сохраните в проект",
+      ],
+      estimate: [
+        "Введите материал и количество",
+        "Укажите цену за единицу в тенге",
+        "Получите итог — он сохранится в проект",
+      ],
+      photo: [
+        "Сделайте чёткое фото крупным планом при хорошем свете",
+        "Задайте вопрос, если есть, например: «почему трескается?»",
+        "ИИ определит материал, его состояние и подскажет, что делать",
+      ],
+    },
     select: {
       title: "Подбор строительных материалов",
       building: "Тип здания",
@@ -141,7 +185,51 @@ const I18N = {
   kk: {
     langName: "Қазақша",
     tagline: "ЖИ көмегімен құрылыс материалдарын таңдау",
+    hero: {
+      eyebrow: "Құрылыс материалдары бойынша ЖИ-көмекші",
+      title: "Ұзаққа салынатын құрылысқа арналған материалдар.",
+      sub: "Қазақстан климатына сай құрылыс материалдарын бірнеше секундта таңдау, салыстыру және есептеу.",
+      cta1: "Материал таңдау", cta2: "Кірпіштен сұрау", tilesHint: "Баламаларын табу үшін материалды басыңыз",
+    },
+    tiles: { brick: "Кірпіш", concrete: "Бетон", wood: "Ағаш", glass: "Шыны", stone: "Тас", metal: "Металл" },
+    ribbon: ["Газобетон", "Кірпіш", "Минералды мақта", "Керамогранит", "Қатпарлы шатыр", "Желімделген брус", "Сэндвич-панельдер", "Табиғи тас"],
+    loadingMsgs: ["Кірпіштерді тексеріп жатырмын…", "Жеті рет өлшеп жатырмын…", "Прорабпен ақылдасып жатырмын…", "Ерітінді араластырып жатырмын…"],
+    photoBy: "Фото",
     nav: { select: "Таңдау", analogs: "Баламалар", compare: "Салыстыру", calc: "Калькулятор", estimate: "Смета", photo: "Фото", projects: "Жобалар" },
+    how: {
+      title: "Бұл қалай жұмыс істейді",
+      ask: "Күмәніңіз бар ма? Кірпіштен сұраңыз",
+      select: [
+        "Ғимарат түрін және салынатын бөлігін таңдаңыз",
+        "Ауданын, бюджетін және қалаған сыртқы түрін жазыңыз немесе бос қалдырыңыз",
+        "ЖИ 3 материалға дейін ұсынады. Біреуін таңдаңыз — ол жобаға сақталады",
+      ],
+      analogs: [
+        "Ауыстырғыңыз келетін материалды жазыңыз",
+        "Не маңызды екенін көрсетіңіз: арзанырақ, жылырақ, экологиялық немесе тезірек салынатын",
+        "3 нақты баламаға дейін алыңыз және қайсысын қашан таңдау керегін біліңіз",
+      ],
+      compare: [
+        "Алдымен «Таңдау» бөлімінде нұсқалар алыңыз",
+        "ЖИ оларды беріктігі, жылуы, монтажы және бағасы бойынша салыстырады",
+        "Жобаңызға қай нұсқа жақсы екенін және неге екенін біліңіз",
+      ],
+      calc: [
+        "Нені есептейтініңізді таңдаңыз: қалау, сылақ, жылытқыш, плитка, бояу немесе бетон",
+        "Өлшемдерді енгізіңіз — нақты математика, ЖИ болжамы жоқ",
+        "Нәтижені сметаға жіберіңіз немесе жобаға сақтаңыз",
+      ],
+      estimate: [
+        "Материал мен мөлшерін енгізіңіз",
+        "Бірлік бағасын теңгемен көрсетіңіз",
+        "Жалпы соманы алыңыз — ол жобаға сақталады",
+      ],
+      photo: [
+        "Жақсы жарықта жақын жерден анық фото түсіріңіз",
+        "Сұрағыңыз болса жазыңыз, мысалы: «неге жарылып жатыр?»",
+        "ЖИ материалды, оның күйін анықтап, не істеу керегін айтады",
+      ],
+    },
     select: {
       title: "Құрылыс материалдарын таңдау",
       building: "Ғимарат түрі",
@@ -276,7 +364,51 @@ const I18N = {
   en: {
     langName: "English",
     tagline: "AI-powered construction material selection",
+    hero: {
+      eyebrow: "AI assistant for construction materials",
+      title: "Materials that build spaces to endure.",
+      sub: "Select, compare and calculate construction materials for Kazakhstan's climate — in seconds.",
+      cta1: "Find materials", cta2: "Ask Bricky", tilesHint: "Tap a material to find analogs",
+    },
+    tiles: { brick: "Brick", concrete: "Concrete", wood: "Wood", glass: "Glass", stone: "Stone", metal: "Metal" },
+    ribbon: ["Aerated concrete", "Brick", "Mineral wool", "Porcelain stoneware", "Standing seam roof", "Glulam timber", "Sandwich panels", "Natural stone"],
+    loadingMsgs: ["Checking the bricks…", "Measuring twice…", "Asking the foreman…", "Mixing the mortar…"],
+    photoBy: "Photo",
     nav: { select: "Select", analogs: "Analogs", compare: "Compare", calc: "Calculator", estimate: "Estimate", photo: "Photo", projects: "Projects" },
+    how: {
+      title: "How it works",
+      ask: "Not sure? Ask Bricky",
+      select: [
+        "Pick the building type and the part you are building",
+        "Add the area, budget and look you want, or leave them empty",
+        "AI suggests up to 3 materials. Choose one and it's saved to your project",
+      ],
+      analogs: [
+        "Type the material you want to replace",
+        "Say what matters: cheaper, warmer, greener or faster to build",
+        "Get up to 3 real alternatives and when each one makes sense",
+      ],
+      compare: [
+        "First get suggestions in the Select tab",
+        "AI compares them on strength, warmth, installation and cost",
+        "See which option suits your project best, and why",
+      ],
+      calc: [
+        "Choose what to calculate: masonry, plaster, insulation, tiles, paint or concrete",
+        "Enter the sizes. It's exact maths, no AI guessing",
+        "Send the result to the estimate or save it to your project",
+      ],
+      estimate: [
+        "Enter the material and the quantity",
+        "Add the price per unit in tenge",
+        "Get the total. It's saved to your project",
+      ],
+      photo: [
+        "Take a clear close-up photo in good light",
+        "Add a question if you have one, like \"why is it cracking?\"",
+        "AI tells you the material, its condition and what to do",
+      ],
+    },
     select: {
       title: "Construction material selection",
       building: "Building type",
