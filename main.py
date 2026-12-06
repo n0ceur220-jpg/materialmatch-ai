@@ -417,6 +417,19 @@ async def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/sw.js", include_in_schema=False)
+async def service_worker():
+    """The app's service worker (static/sw.js). Served from the root so it covers the whole site."""
+    return FileResponse(STATIC_DIR / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+async def manifest():
+    """App name, colours and icons, so phones and PCs can install the site as an app."""
+    return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json",
+                        headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     return FileResponse(STATIC_DIR / "icons" / "favicon.ico", headers={"Cache-Control": "public, max-age=86400"})

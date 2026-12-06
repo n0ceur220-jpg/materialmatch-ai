@@ -9,6 +9,12 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <!-- Installable as an app (pwa.js, sw.js) -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MaterialMatch">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap">
@@ -46,6 +52,8 @@
           <option value="en">English</option>
         </select>
         <button class="btn ghost small ask-cat hide-narrow" id="top-ask" data-i18n="hero.cta2"></button>
+        <!-- "Install app" (pwa.js): only shown where the site can be installed -->
+        <div id="install" hidden></div>
         <!-- Demo account (account.js): "Sign in" or the signed-in name -->
         <div id="account" class="account"></div>
       </div>
@@ -452,6 +460,18 @@
     </form>
   </dialog>
 
+  <!-- ===== iPhone / iPad: how to add the app to the home screen (pwa.js) ===== -->
+  <dialog id="ios-install" class="signin" aria-labelledby="ios-install-title">
+    <div class="signin-card">
+      <img class="brand-mark big" src="/static/icons/favicon.svg" alt="">
+      <h2 id="ios-install-title" data-i18n="app.iosTitle"></h2>
+      <ol id="ios-install-steps" class="steps"></ol>
+      <div class="btn-row">
+        <button type="button" class="primary" id="ios-install-close" data-i18n="app.ok"></button>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" hidden></div>
 
   <script src="/static/i18n.js"></script>
@@ -464,5 +484,6 @@
   <script src="/static/cat.js"></script>
   <script src="/static/scene.js"></script>
   <script src="/static/account.js"></script>
+  <script src="/static/pwa.js"></script>
 </body>
 </html>

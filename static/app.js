@@ -96,9 +96,14 @@ function toggleOther(sel) {
 // API + UI FEEDBACK
 // ==================================================
 async function api(path, body) {
-  const res = await fetch(path, body
-    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
-    : undefined);
+  let res;
+  try {
+    res = await fetch(path, body
+      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+      : undefined);
+  } catch {
+    throw new Error("offline");   // no connection (e.g. the installed app opened without internet)
+  }
   let data = null;
   try { data = await res.json(); } catch { /* no body */ }
   if (!res.ok) {

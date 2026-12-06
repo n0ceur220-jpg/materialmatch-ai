@@ -4,6 +4,9 @@ Draws the site logo (Bricky's head on a yellow square) and saves the icons:
   static/icons/favicon.svg           browser tab icon + logo on the page
   static/icons/favicon.ico           older browsers (/favicon.ico), 16 + 32 px inside
   static/icons/apple-touch-icon.png  phone home-screen icon, 180 px
+  static/icons/icon-192.png, icon-512.png   app icons (manifest.webmanifest)
+  static/icons/maskable-512.png             Android app icon: full square, the cat shrunk into
+                                            the middle so any mask shape (circle, squircle) keeps it whole
 
 Run:  .venv\\Scripts\\python tools\\make_icons.py
 Plain Python (no extra packages): the shapes are simple, so it draws them itself.
@@ -72,8 +75,9 @@ def inside(kind, geo, x, y, full_bleed):
     return not (has_neg and has_pos)
 
 
-def render(size, full_bleed=False, samples=4):
-    """RGBA pixel rows, smoothed edges (several samples per pixel)."""
+def render(size, full_bleed=False, samples=4, zoom=1.0):
+    """RGBA pixel rows, smoothed edges (several samples per pixel).
+    zoom < 1 shrinks the cat (not the background) around the middle."""
     shapes = [(k, g, rgb(c)) for k, g, c in SHAPES]
     scale = 64 / size
     rows = []
@@ -87,7 +91,11 @@ def render(size, full_bleed=False, samples=4):
                     y = (py + (sy + 0.5) / samples) * scale
                     colour = None
                     for kind, geo, c in shapes:
-                        if inside(kind, geo, x, y, full_bleed):
+                        if kind == "rect":
+                            hit = inside(kind, geo, x, y, full_bleed)
+                        else:
+                            hit = inside(kind, geo, 32 + (x - 32) / zoom, 32 + (y - 32) / zoom, full_bleed)
+                        if hit:
                             colour = c
                     if colour:
                         r += colour[0]
@@ -131,7 +139,10 @@ def main():
     (OUT / "favicon.ico").write_bytes(ico(small))
     # iOS rounds the corners itself, so the home-screen icon is a full square
     (OUT / "apple-touch-icon.png").write_bytes(png(180, render(180, full_bleed=True, samples=4)))
-    for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png"):
+    for size in (192, 512):
+        (OUT / f"icon-{size}.png").write_bytes(png(size, render(size, samples=3)))
+    (OUT / "maskable-512.png").write_bytes(png(512, render(512, full_bleed=True, samples=3, zoom=0.72)))
+    for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "maskable-512.png"):
         print(f"{name}: {(OUT / name).stat().st_size} bytes")
 
 
