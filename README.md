@@ -10,6 +10,7 @@ On first visit it asks for a language: **Қазақша / Русский / Engli
 | Select | Picks up to 3 materials for a building/part, pros/cons, best option; "Choose" adds it to the project | yes |
 | Analogs | Finds up to 3 analogs for a material | yes |
 | Compare | Compares the options from the current project's selection | yes |
+| Climate | Pick one of 19 Kazakh towns: shows its official design temperatures, heating season, January wind and earthquake intensity (`static/climate.json`, from SP RK 2.04-01-2017 and SP RK 2.03-30-2017*), then the AI rates each material for that town (suits / with conditions / not advised). The AI is given the numbers and never invents them. Material types in the hero categories have a "Check climate" button | yes |
 | Calculator | Quantities for masonry (blocks/bricks), plaster, insulation, tiles, paint, concrete; "To estimate" pre-fills the estimate | no (exact maths) |
 | Estimate | Quantity × unit price | no (exact maths) |
 | Photo | Photo of a material / wall / defect → what it is, condition, problems, recommendations | yes (vision model) |
@@ -22,6 +23,8 @@ On first visit it asks for a language: **Қазақша / Русский / Engli
 - Result cards show real photos of each material. Photos come from Wikimedia Commons, with the author and licence on every photo.
 - While the AI works, a loading card shows Bricky curled up into a spinning ring.
 - Bricky's dance, nap and the loading ring are Lottie animations, recoloured to his grey and the site's yellow.
+- Moving scenery (`scene.js`): a night sky with stars and drifting pixel clouds behind the page, and a small building site under the hero (a crane swinging a pallet of bricks, swaying trees, a pixel Bricky walking back and forth). The header is a floating pill that hides while you scroll down and comes back when you scroll up. Big blocks fade in once, and cards, tiles and buttons respond smoothly. Everything stays still if the system asks for reduced motion.
+- Demo sign-in (`account.js`): a name and an avatar colour, no password. It is kept only in the browser (never sent to the server); Bricky then greets you by name.
 
 ### How sharing works
 The whole project is compressed **into the link** (after `#p=`), so nothing is stored on the server and links keep working after the free host restarts. Opening a link shows the project with a "Save to my projects" button. Photos themselves are not included (only the analysis text).
@@ -43,7 +46,7 @@ The app is hosted on Render's free plan using `render.yaml`.
 - `prompts.py` — all AI instructions (edit here to change how the AI answers)
 - `images.py` — finds a real photo for a material: the hand-picked list first, then a Wikimedia Commons search
 - `photo_catalog.py` — the hand-picked photos (about 28 common materials). To swap a photo, change its `url`, `credit`, `license` and `page`; the `RULES` list decides which words map to which photo
-- `static/` — the web page: `index.html`, `style.css`, `i18n.js` (all interface texts), `app.js` (core, select/analogs/compare/estimate, project store), `calc.js`, `photo.js`, `projects.js`, `cat.js`
+- `static/` — the web page: `index.html`, `style.css`, `i18n.js` (all interface texts), `app.js` (core, select/analogs/compare/estimate, project store), `calc.js`, `climate.js` + `climate.json`, `photo.js`, `projects.js`, `cat.js`, `scene.js` (sky, building site, floating header), `account.js` (demo sign-in)
 - `static/anim/` — Bricky's Lottie animations: `cat-dance.json` (maracas), `cat-sleep.json` (nap), `cat-loader.json` (loading ring)
 - `static/vendor/lottie_light.min.js` — the Lottie player (lottie-web 5.13.0, MIT licence, see `LICENSE-lottie-web.md`). Loads a moment after the page, so it doesn't slow the first view
 - `tools/prepare_cat_animations.py` — turns a downloaded Lottie file into one of the above (removes After Effects expressions, recolours to Bricky's grey, shrinks the file). Run e.g. `.venv\Scripts\python tools\prepare_cat_animations.py dance "C:\...\maracas cat.json"`

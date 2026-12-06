@@ -234,7 +234,7 @@ function blankProject(name) {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
     name: name || `${t("projects.newName")} ${nowText().slice(0, 10)}`,
     created: nowText(), updated: nowText(),
-    selection: null, chosen: [], calcs: [], estimates: [], photos: [],
+    selection: null, chosen: [], calcs: [], estimates: [], photos: [], climate: [],
   };
 }
 
@@ -242,7 +242,7 @@ function createProject(base) {
   const p = { ...blankProject(), ...(base || {}) };
   if (base) { p.id = blankProject().id; p.updated = nowText(); }
   // Drop untouched empty projects so the list doesn't fill up with blanks.
-  const isEmpty = (x) => !x.selection && !x.chosen?.length && !x.calcs?.length && !x.estimates?.length && !x.photos?.length;
+  const isEmpty = (x) => !x.selection && !x.chosen?.length && !x.calcs?.length && !x.estimates?.length && !x.photos?.length && !x.climate?.length;
   saveProjects([p, ...listProjects().filter((x) => !isEmpty(x))]);
   store("mm_current", p.id);
   projectHooks.forEach((fn) => fn());
@@ -533,6 +533,7 @@ function renderTypeDetail(item) {
         el("span", { text: t(`cats.price${item.price}`) }))),
     el("div", { class: "type-actions" },
       el("button", { class: "primary small", type: "button", text: t("cats.analogs"), onclick: () => typeToAnalogs(name) }),
+      el("button", { class: "ghost small", type: "button", text: t("cats.climate"), onclick: () => typeToClimate(name) }),
       el("button", { class: "ghost small", type: "button", text: t("cats.ask"),
         onclick: () => askCat(t("cats.askText").replace("{name}", name)) })));
 }

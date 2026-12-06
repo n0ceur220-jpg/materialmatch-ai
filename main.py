@@ -9,6 +9,7 @@ so nothing is lost when a free host restarts the app.
 """
 
 import html
+import json
 import os
 import re
 import time
@@ -32,6 +33,9 @@ STATIC_DIR = Path(__file__).with_name("static")
 LEGAL_DIR = Path(__file__).with_name("legal")
 
 Lang = Literal["ru", "kk", "en"]
+
+# Official climate numbers per town (the AI is given these, it does not invent them).
+CITIES = {c["id"]: c for c in json.loads((STATIC_DIR / "climate.json").read_text(encoding="utf-8"))["cities"]}
 
 app = FastAPI(title="MaterialMatch AI")
 # Compress text responses (scripts, styles, cat animations, AI answers): much faster on phones.
@@ -206,6 +210,12 @@ class ChatRequest(BaseModel):
     context: str = Field(default="", max_length=3000)
 
 
+class ClimateRequest(BaseModel):
+    lang: Lang
+    city: str = Field(min_length=1, max_length=40)
+    materials: list[str] = Field(min_length=1, max_length=6)
+
+
 class PhotoRequest(BaseModel):
     lang: Lang
     # The photo as a data URL (the browser shrinks it to ~1280 px first).
@@ -302,6 +312,38 @@ async def estimate(req: EstimateRequest):
         "price": req.price,
         "total": str(total) if total is not None else None,
     }
+
+
+@app.post("/api/climate", dependencies=[Depends(ai_rate_limit)])
+async def climate_check(req: ClimateRequest):
+    """AI checks the chosen materials against the official climate numbers of a city."""
+    city = CITIES.get(req.city)
+    if not city:
+        raise HTTPException(status_code=400, detail="bad_city")
+    materials = [m.strip()[:200] for m in req.materials if m.strip()]
+    if not materials:
+        raise HTTPException(status_code=422, detail="required")
+
+    raw = await call_ai(
+        [
+            {"role": "system", "content": prompts.system_prompt(req.lang)},
+            {"role": "user", "content": prompts.climate_prompt(city, materials)},
+        ],
+        as_json=True,
+    )
+    verdicts = []
+    for item in (raw.get("verdicts") or [])[:6]:
+        if isinstance(item, dict) and text(item.get("name")):
+            verdict = str(item.get("verdict", "")).strip().lower()
+            verdicts.append({
+                "name": text(item.get("name"), 100),
+                "verdict": verdict if verdict in ("ok", "check", "bad") else "check",
+                "reason": text(item.get("reason")),
+                "tip": text(item.get("tip")),
+            })
+    if not verdicts:
+        raise HTTPException(status_code=502, detail="ai_bad_answer")
+    return {"city": req.city, "verdicts": verdicts, "summary": text(raw.get("summary"), 700)}
 
 
 @app.post("/api/chat", dependencies=[Depends(ai_rate_limit)])

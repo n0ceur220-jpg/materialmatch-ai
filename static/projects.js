@@ -38,6 +38,7 @@ async function unpackProject(code) {
     name: p.name.slice(0, 120), created: String(p.created || ""), updated: String(p.updated || ""),
     selection: p.selection && Array.isArray(p.selection.options) ? p.selection : null,
     chosen: arr(p.chosen), calcs: arr(p.calcs), estimates: arr(p.estimates), photos: arr(p.photos),
+    climate: arr(p.climate).filter((c) => c && Array.isArray(c.verdicts)),
   };
 }
 
@@ -80,6 +81,12 @@ function projectDetails(p) {
     section("projects.estimates", p.estimates, (x) => [
       el("strong", { text: x.material }),
       el("div", { class: "small", text: `${x.quantity} × ${x.price} = ` }, el("b", { text: formatMoney(x.total) }))]),
+    section("projects.climate", p.climate, (x) => [
+      el("strong", { text: String(x.city || "") }),
+      el("span", { class: "muted small", text: `  ${x.date || ""}` }),
+      el("div", { class: "small" }, x.verdicts.map((v, i) => [i ? " · " : "", String(v.name || ""), ": ",
+        el("b", { class: `v-text v-${["ok", "check", "bad"].includes(v.verdict) ? v.verdict : "check"}`,
+          text: t(`climate.v.${["ok", "check", "bad"].includes(v.verdict) ? v.verdict : "check"}`) })]))]),
     section("projects.photos", p.photos, (x) => [
       el("strong", { text: x.material }),
       el("div", { class: "muted small", text: x.description || "" }),

@@ -64,6 +64,9 @@ function say(text, ms = 4500) {
   say.timer = setTimeout(() => (catBubble.hidden = true), ms);
 }
 const randomGreeting = () => {
+  // signed in to the demo account (account.js)? then greet by name now and then
+  const user = typeof getUser === "function" ? getUser() : null;
+  if (user && Math.random() < 0.5) return t("account.hello").replace("{name}", user.name);
   const g = t("cat.greetings");
   return g[Math.floor(Math.random() * g.length)];
 };
@@ -147,6 +150,7 @@ function projectContext() {
   if (p.chosen.length) out.push(`Chosen materials: ${p.chosen.slice(0, 5).map((c) => c.material).join("; ")}`);
   p.calcs.slice(0, 4).forEach((c) => out.push(`Calculation ${c.title}: ${c.lines.map((l) => l.join(" ")).join(", ")}`));
   p.estimates.slice(0, 4).forEach((x) => out.push(`Estimate: ${x.material}, ${x.quantity} x ${x.price} = ${x.total} KZT`));
+  (p.climate || []).slice(0, 2).forEach((x) => out.push(`Climate check for ${x.city}: ${x.verdicts.map((v) => `${v.name} = ${v.verdict}`).join("; ")}`));
   p.photos.slice(0, 2).forEach((x) => out.push(`Photo analysis: ${x.material}; problems: ${(x.problems || []).join("; ")}`));
   return out.join("\n").slice(0, 2900);
 }

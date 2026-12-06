@@ -123,6 +123,50 @@ Finish with the best option for this project and explain why in 2-3 sentences.
 """
 
 
+def climate_prompt(city, materials):
+    """city = one entry of static/climate.json (official numbers, so the AI never invents them)."""
+    q = city.get("quake")
+    if q:
+        quake = (f"{q['p475']} points MSK-64 (10% chance of being exceeded in 50 years), "
+                 f"{q['p2475']} points (2% chance in 50 years)"
+                 + (", in a zone of possible magnitude 7.1+ earthquakes" if q.get("major") else ""))
+    else:
+        quake = "not on the official list of seismic towns (no special seismic requirement)"
+    names = "\n".join(f"- {m}" for m in materials)
+    return f"""
+Check whether these construction materials suit the climate of {city['name']['en']}, Kazakhstan.
+
+OFFICIAL CLIMATE DATA (SP RK 2.04-01-2017 and SP RK 2.03-30-2017*):
+- Design winter temperature (coldest five days): {city['winter']} C
+- Absolute minimum: {city['low']} C
+- Average July daily maximum: {city['julyHigh']} C
+- Absolute maximum: {city['high']} C
+- Heating season: {city['heatDays']} days
+- Highest average January wind speed: {city['windJan']} m/s
+- Earthquake intensity: {quake}
+
+MATERIALS:
+{names}
+
+For every material judge frost, heat, wind and earthquake, using only the data
+above. Do not invent other numbers. If a material depends on its exact grade or
+thickness, say what to ask the supplier.
+
+Reply with a JSON object exactly in this shape:
+{{
+  "verdicts": [
+    {{
+      "name": "the material name exactly as given above",
+      "verdict": "ok, check or bad (ok = suits this city, check = suits only with conditions, bad = not recommended)",
+      "reason": "1-2 sentences: the main reason for this verdict",
+      "tip": "one practical tip for this city, or empty"
+    }}
+  ],
+  "summary": "2-3 sentences: what matters most in this city's climate when building"
+}}
+"""
+
+
 CHAT_EXTRA = """
 You are now in free chat mode. Answer the user's questions about construction
 materials, building elements, insulation, finishes, standards and estimates.
