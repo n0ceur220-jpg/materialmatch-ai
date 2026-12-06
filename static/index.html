@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaterialMatch AI</title>
+  <meta name="description" content="Pick construction materials for a building in Kazakhstan, compare them, count quantities and make a cost estimate. In Kazakh, Russian and English.">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap">
@@ -14,7 +19,7 @@
   <!-- ===== Language picker (shown first, until a language is chosen) ===== -->
   <div id="lang-screen" class="lang-screen" hidden>
     <div class="lang-card">
-      <div class="brand-mark big">M</div>
+      <img class="brand-mark big" src="/static/icons/favicon.svg" alt="">
       <h1>MaterialMatch AI</h1>
       <p class="muted">Тілді таңдаңыз · Выберите язык · Choose your language</p>
       <div class="lang-buttons">
@@ -28,38 +33,44 @@
   <!-- ===== Main app ===== -->
   <div id="app" hidden>
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">M</span>
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/static/icons/favicon.svg" alt="">
         <strong>MaterialMatch<span class="accent"> AI</span></strong>
-      </div>
+      </a>
       <div class="top-actions">
         <select id="lang-switch" aria-label="Language">
           <option value="kk">Қазақша</option>
           <option value="ru">Русский</option>
           <option value="en">English</option>
         </select>
-        <button class="pill ask-cat" id="top-ask" data-i18n="hero.cta2"></button>
+        <button class="btn ghost small ask-cat" id="top-ask" data-i18n="hero.cta2"></button>
       </div>
     </header>
 
-    <!-- ===== Hero ===== -->
-    <section class="hero glow-zone">
+    <!-- ===== Hero: what the site does + material categories ===== -->
+    <section class="hero">
       <div class="hero-text">
-        <p class="eyebrow reveal" data-i18n="hero.eyebrow"></p>
-        <h1 class="hero-title" id="hero-title"></h1>
-        <p class="hero-sub reveal" style="--d:.5s" data-i18n="hero.sub"></p>
-        <div class="hero-ctas reveal" style="--d:.65s">
-          <button class="pill big" id="hero-start" data-i18n="hero.cta1"></button>
-          <button class="pill ghost-pill big ask-cat" id="hero-ask" data-i18n="hero.cta2"></button>
+        <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+        <h1 class="hero-title"><span data-i18n="hero.title"></span> <em data-i18n="hero.titleEnd"></em></h1>
+        <p class="hero-sub" data-i18n="hero.sub"></p>
+        <div class="hero-ctas">
+          <button class="btn primary big" id="hero-start" data-i18n="hero.cta1"></button>
+          <button class="btn ghost big ask-cat" id="hero-ask" data-i18n="hero.cta2"></button>
         </div>
       </div>
-      <div class="hero-tiles" id="hero-tiles"></div>
-      <p class="muted small tiles-hint reveal" style="--d:.9s" data-i18n="hero.tilesHint"></p>
+
+      <!-- Categories (static/materials.js): a tile opens the list of its types -->
+      <div class="cats">
+        <div class="cats-head">
+          <h2 data-i18n="cats.title"></h2>
+          <p class="muted small" data-i18n="cats.hint"></p>
+        </div>
+        <div class="hero-tiles" id="hero-tiles"></div>
+        <div class="cat-panel" id="cat-panel" role="region" aria-labelledby="cat-panel-title" hidden></div>
+      </div>
     </section>
 
-    <div class="ribbon" aria-hidden="true"><div class="ribbon-track" id="ribbon"></div></div>
-
-    <!-- ===== Floating dock with the sections (sticks to the top while scrolling) ===== -->
+    <!-- ===== Section tabs (the bar sticks to the top while scrolling) ===== -->
     <div class="dock-bar">
       <div class="dock">
         <nav class="tabs" id="tabs" aria-label="Sections">
@@ -102,7 +113,6 @@
            a "How it works" card (data-how = which steps), then the results. -->
       <section id="tab-select" class="panel">
         <header class="panel-head" data-photo="timber frame house">
-          <p class="eyebrow">01 — <span data-i18n="nav.select"></span></p>
           <h2 data-i18n="select.title"></h2>
         </header>
         <div class="panel-body">
@@ -142,7 +152,6 @@
       <!-- ---------- Analogs ---------- -->
       <section id="tab-analogs" class="panel" hidden>
         <header class="panel-head" data-photo="glulam timber arches">
-          <p class="eyebrow">02 — <span data-i18n="nav.analogs"></span></p>
           <h2 data-i18n="analogs.title"></h2>
         </header>
         <div class="panel-body">
@@ -165,7 +174,6 @@
       <!-- ---------- Compare ---------- -->
       <section id="tab-compare" class="panel" hidden>
         <header class="panel-head" data-photo="glass curtain wall facade">
-          <p class="eyebrow">03 — <span data-i18n="nav.compare"></span></p>
           <h2 data-i18n="compare.title"></h2>
         </header>
         <div class="panel-body">
@@ -181,7 +189,6 @@
       <!-- ---------- Quantity calculator (form is built by calc.js) ---------- -->
       <section id="tab-calc" class="panel" hidden>
         <header class="panel-head" data-photo="aerated concrete block wall">
-          <p class="eyebrow">04 — <span data-i18n="nav.calc"></span></p>
           <h2 data-i18n="calc.title"></h2>
         </header>
         <div class="panel-body">
@@ -202,7 +209,6 @@
       <!-- ---------- Estimate ---------- -->
       <section id="tab-estimate" class="panel" hidden>
         <header class="panel-head" data-photo="red metal tile roof">
-          <p class="eyebrow">05 — <span data-i18n="nav.estimate"></span></p>
           <h2 data-i18n="estimate.title"></h2>
         </header>
         <div class="panel-body">
@@ -230,7 +236,6 @@
       <!-- ---------- Photo analysis ---------- -->
       <section id="tab-photo" class="panel" hidden>
         <header class="panel-head" data-photo="natural stone wall">
-          <p class="eyebrow">06 — <span data-i18n="nav.photo"></span></p>
           <h2 data-i18n="photo.title"></h2>
         </header>
         <div class="panel-body">
@@ -238,14 +243,16 @@
         <p class="muted lead" data-i18n="photo.hint"></p>
         <form id="photo-form" class="form">
           <label class="photo-drop">
-            <input type="file" name="file" accept="image/*" capture="environment" hidden>
+            <input type="file" name="file" accept="image/*" capture="environment" class="sr-only">
             <img id="photo-preview" alt="" hidden>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.8-3h6l1.8 3H20v11H4V8Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
             <span id="photo-pick-label" data-i18n="photo.pick"></span>
           </label>
           <label><span data-i18n="photo.question"></span>
             <input name="question" data-i18n-ph="photo.questionHint" maxlength="500">
           </label>
           <button type="submit" class="primary" data-i18n="photo.submit" disabled></button>
+          <p class="muted small form-note" data-i18n="photo.sent"></p>
         </form>
         </div>
         <aside class="panel-aside spot" data-how="photo"></aside>
@@ -256,7 +263,6 @@
       <!-- ---------- Projects (built by projects.js) ---------- -->
       <section id="tab-projects" class="panel" hidden>
         <header class="panel-head" data-photo="corten steel facade">
-          <p class="eyebrow">07 — <span data-i18n="nav.projects"></span></p>
           <h2 data-i18n="projects.title"></h2>
         </header>
         <div class="panel-body single">
@@ -267,6 +273,25 @@
         </div>
       </section>
     </main>
+
+    <footer class="site-foot">
+      <div class="foot-inner">
+        <div class="foot-top">
+          <a class="brand" href="/">
+            <img class="brand-mark" src="/static/icons/favicon.svg" alt="">
+            <strong>MaterialMatch<span class="accent"> AI</span></strong>
+          </a>
+          <nav class="foot-links" aria-label="Legal">
+            <a href="/privacy" data-i18n="foot.privacy"></a>
+            <a href="/terms" data-i18n="foot.terms"></a>
+          </nav>
+        </div>
+        <p class="muted small" data-i18n="foot.about"></p>
+        <p class="muted small" data-i18n="foot.photos"></p>
+        <p class="muted small" data-i18n="foot.ai"></p>
+        <p class="muted small">&copy; <span id="year"></span> MaterialMatch AI</p>
+      </div>
+    </footer>
   </div>
 
   <!-- ===== Floating cat assistant (animated by cat.js + style.css) ===== -->
@@ -279,20 +304,20 @@
         </div>
         <div class="cat-chat-actions">
           <button id="cat-clear" class="ghost small" data-i18n="cat.clear"></button>
-          <button id="cat-close" class="ghost small" aria-label="Close">✕</button>
+          <button id="cat-close" class="ghost small icon-btn" data-i18n-label="cat.close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
       </div>
       <div id="cat-chips" class="chips"></div>
       <div id="cat-log" class="chat-log"></div>
       <form id="cat-form" class="chat-form">
         <textarea name="q" rows="1" required maxlength="4000" data-i18n-ph="cat.placeholder"></textarea>
-        <button type="submit" class="primary" aria-label="Send">➤</button>
+        <button type="submit" class="primary icon-btn" data-i18n-label="cat.send" aria-label="Send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg></button>
       </form>
     </div>
 
     <div id="cat-bubble" class="cat-bubble" hidden></div>
 
-    <button id="cat" class="cat calm" aria-label="AI assistant">
+    <button id="cat" class="cat calm" data-i18n-label="cat.open" aria-label="AI assistant">
       <svg viewBox="0 0 120 150" width="96" height="120" aria-hidden="true">
         <ellipse class="cat-shadow" cx="60" cy="144" rx="36" ry="5.5"/>
         <g class="cat-all">
@@ -370,6 +395,7 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="/static/i18n.js"></script>
+  <script src="/static/materials.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/calc.js"></script>
   <script src="/static/photo.js"></script>

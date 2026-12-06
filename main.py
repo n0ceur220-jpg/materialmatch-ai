@@ -8,6 +8,7 @@ The server keeps no data: history lives in each user's own browser,
 so nothing is lost when a free host restarts the app.
 """
 
+import html
 import os
 import re
 import time
@@ -19,7 +20,7 @@ from typing import Literal
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -28,6 +29,7 @@ import prompts
 from ai import VISION_MODEL, AIError, ask_ai, ask_ai_json
 
 STATIC_DIR = Path(__file__).with_name("static")
+LEGAL_DIR = Path(__file__).with_name("legal")
 
 Lang = Literal["ru", "kk", "en"]
 
@@ -55,6 +57,7 @@ async def no_stale_pages(request: Request, call_next):
 AI_LIMIT = int(os.getenv("AI_LIMIT", "30"))
 AI_WINDOW = int(os.getenv("AI_WINDOW", "600"))   # 10 minutes
 _recent_calls = defaultdict(deque)
+_last_sweep = 0.0
 
 
 def client_ip(request: Request):
@@ -66,7 +69,15 @@ def client_ip(request: Request):
 
 
 def _limit(request, bucket, limit, window):
+    global _last_sweep
     now = time.monotonic()
+    # Once a minute, forget visitors with no recent requests, so IP addresses
+    # are only kept in memory for a short time (see the privacy policy).
+    if now - _last_sweep > 60:
+        _last_sweep = now
+        oldest = now - max(AI_WINDOW, 600)
+        for key in [k for k, c in _recent_calls.items() if not c or c[-1] < oldest]:
+            del _recent_calls[key]
     calls = _recent_calls[(bucket, client_ip(request))]
     while calls and now - calls[0] > window:
         calls.popleft()
@@ -87,11 +98,17 @@ def image_rate_limit(request: Request):
 # HELPERS
 # ==================================================
 
+def no_long_dashes(value):
+    """'a — b' -> 'a - b'. The AI is told not to use long dashes; this catches the rest.
+    Dashes inside number ranges ('5–10') are kept."""
+    return re.sub(r"\s+[—–]\s+", " - ", value).replace("—", "-")
+
+
 def text(value, limit=600):
     """Safe string from whatever the AI returned."""
     if value is None:
         return ""
-    return str(value).strip()[:limit]
+    return no_long_dashes(str(value).strip())[:limit]
 
 
 def text_list(value, limit=6):
@@ -129,7 +146,7 @@ def plain(answer):
     """Remove Markdown symbols the AI sometimes adds anyway (**bold**, # headings)."""
     answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)
     answer = re.sub(r"^#{1,6}\s*", "", answer, flags=re.M)
-    return answer
+    return no_long_dashes(answer)
 
 
 def image_query(value):
@@ -356,6 +373,48 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 async def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse(STATIC_DIR / "icons" / "favicon.ico", headers={"Cache-Control": "public, max-age=86400"})
+
+
+# Privacy policy and terms (legal/*.html, each in 3 languages).
+# The owner's contact comes from the CONTACT setting on Render (an email address
+# or an https:// link), so it is not stored in Git. Without it, the contact lines are left out.
+CONTACT = os.getenv("CONTACT", "").strip()[:200]
+
+
+def contact_html():
+    if not CONTACT:
+        return ""
+    safe = html.escape(CONTACT, quote=True)
+    if re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", CONTACT):
+        return f'<a href="mailto:{safe}">{safe}</a>'
+    if CONTACT.startswith("https://"):
+        return f'<a href="{safe}" rel="noopener">{safe}</a>'
+    return safe
+
+
+def legal_page(name):
+    page = (LEGAL_DIR / f"{name}.html").read_text(encoding="utf-8")
+    contact = contact_html()
+    if contact:
+        page = page.replace("{{contact}}", contact)
+    else:
+        page = re.sub(r"<!--contact-->.*?<!--/contact-->", "", page, flags=re.S)
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/privacy")
+async def privacy():
+    return legal_page("privacy")
+
+
+@app.get("/terms")
+async def terms():
+    return legal_page("terms")
 
 
 if __name__ == "__main__":

@@ -56,7 +56,7 @@ photoForm.addEventListener("submit", (e) => {
       }));
       box.replaceChildren(el("div", { class: "results" }, el("article", { class: "option" },
         el("div", { class: "field-title", text: t("photo.material") }),
-        el("h3", { text: d.material || "—" }),
+        d.material ? el("h3", { text: d.material }) : null,
         d.description ? el("p", { text: d.description }) : null,
         d.answer ? el("div", { class: "summary" }, el("strong", { text: t("photo.answer") }), el("div", { text: d.answer })) : null,
         field("photo.condition", d.condition),

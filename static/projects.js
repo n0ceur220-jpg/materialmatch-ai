@@ -83,7 +83,7 @@ function projectDetails(p) {
     section("projects.photos", p.photos, (x) => [
       el("strong", { text: x.material }),
       el("div", { class: "muted small", text: x.description || "" }),
-      x.recommendations?.length ? el("div", { class: "small", text: "→ " + x.recommendations[0] }) : null]),
+      x.recommendations?.length ? el("div", { class: "small", text: x.recommendations[0] }) : null]),
   ].filter(Boolean);
 
   return parts.length ? parts : [el("p", { class: "muted", text: t("projects.empty") })];
@@ -117,7 +117,7 @@ function renderProjects() {
             el("div", { class: "muted small", text: `${t("projects.updated")}: ${p.updated}` })),
           el("div", { class: "btn-row" },
             el("button", { class: "ghost", text: t("projects.open"), onclick: () => { setCurrent(p.id); toast(t("projects.opened")); } }),
-            el("button", { class: "ghost", text: "🔗", title: t("projects.share"), onclick: () => shareProject(p) }),
+            el("button", { class: "ghost", text: t("projects.shareShort"), title: t("projects.share"), onclick: () => shareProject(p) }),
             el("button", { class: "ghost danger", text: t("projects.delete"), onclick: () => {
               if (confirm(t("projects.confirmDelete"))) { saveProjects(listProjects().filter((x) => x.id !== p.id)); renderProjects(); }
             } })))))
@@ -145,7 +145,7 @@ async function openSharedLink() {
       toast(t("projects.sharedSaved"));
     });
     box.replaceChildren(el("div", { class: "option shared" },
-      el("div", { class: "field-title", text: "📩 " + t("projects.shared") }),
+      el("div", { class: "field-title", text: t("projects.shared") }),
       el("h3", { text: p.name }),
       projectDetails(p),
       el("div", { class: "btn-row" }, saveBtn)));

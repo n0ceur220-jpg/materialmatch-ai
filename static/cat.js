@@ -100,25 +100,10 @@ document.addEventListener("ai-busy", (e) => {
   if (!catLocked) setCatState(catBusy ? "thinking" : "calm");
 });
 
-// ---------- Click: blep (tongue out) + paw prints, then toggle chat ----------
-function pawBurst() {
-  if (reducedMotion) return;
-  const r = cat.getBoundingClientRect();
-  for (let i = 0; i < 6; i++) {
-    const p = el("span", { class: "paw-pop", text: i % 2 ? "🐾" : "❤" });
-    p.style.left = `${r.left + r.width / 2}px`;
-    p.style.top = `${r.top + 20}px`;
-    p.style.setProperty("--dx", `${(Math.random() - 0.5) * 140}px`);
-    p.style.setProperty("--dy", `${-50 - Math.random() * 70}px`);
-    document.body.append(p);
-    setTimeout(() => p.remove(), 1000);
-  }
-}
-
+// ---------- Click: blep (tongue out), then toggle chat ----------
 cat.addEventListener("click", () => {
   lastActivity = Date.now();
   catBubble.hidden = true;
-  pawBurst();
   playOnce("blep", 1800);
   setTimeout(() => toggleChat(), reducedMotion ? 0 : 700);
 });
@@ -195,6 +180,16 @@ async function sendToCat(text) {
       spot.stop();
     }
   });
+}
+
+// Open the chat and ask Bricky a ready-made question ("Ask Bricky" on a material type).
+// If he is still answering something, the question waits in the text box instead.
+function askCat(text) {
+  catBubble.hidden = true;
+  playOnce("blep", 1800);
+  toggleChat(true);
+  if ($("#cat-form button[type=submit]").disabled) $("#cat-form").q.value = text;
+  else sendToCat(text);
 }
 
 $("#cat-form").addEventListener("submit", (e) => { e.preventDefault(); sendToCat(e.target.q.value); });
