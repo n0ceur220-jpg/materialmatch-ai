@@ -374,6 +374,28 @@ select {
 .loading { margin-top: 24px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
 .loading-msg { animation: fade-swap 1.6s var(--ease) infinite; }
 .spinner { width: 20px; height: 20px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+
+/* Loading screen: Bricky curled up into a spinning ring (cat-loader Lottie) */
+.loading-card {
+  margin-top: 22px; display: flex; align-items: center; gap: 20px; padding: 18px 22px;
+  border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(110deg, var(--surface-2) 30%, rgba(245,197,24,.06) 50%, var(--surface-2) 70%) 0 0 / 300% 100%;
+  animation: rise .5s var(--ease) both, shimmer 2.4s linear infinite;
+}
+.loader-cat { width: 84px; height: 84px; flex: none; display: grid; place-items: center; }
+.loader-cat > svg { grid-area: 1 / 1; }
+.loader-cat.mini { width: 30px; height: 30px; }
+.loader-cat.mini .spinner { width: 16px; height: 16px; }
+.loading-text { display: grid; gap: 4px; min-width: 0; }
+.loading-text strong { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; }
+.loading-text .loading-msg { color: var(--muted); }
+.loading-bar {
+  display: block; width: min(220px, 100%); height: 3px; margin-top: 8px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 50% 100% no-repeat, var(--line);
+  animation: loading-bar 1.3s ease-in-out infinite;
+}
+@keyframes loading-bar { from { background-position: -100% 0, 0 0; } to { background-position: 200% 0, 0 0; } }
+.msg.loading { margin-top: 0; padding-left: 8px; }
 .total { font-family: var(--serif); font-size: 2.2rem; color: var(--accent); animation: rise .6s var(--ease) both; }
 
 /* ---------- Chat bits ---------- */
@@ -458,19 +480,40 @@ select {
 
 /* Every part pivots around its joint (coordinates in the SVG's 120x150 box). */
 .cat .cat-all   { transform-origin: 60px 140px; transform-box: view-box; }
-.cat .cat-head  { transform-origin: 60px 62px;  transform-box: view-box; }
-.cat .cat-tail  { transform-origin: 70px 110px; transform-box: view-box; }
-.cat .cat-arm-l { transform-origin: 46px 74px;  transform-box: view-box; transform: rotate(12deg); }
-.cat .cat-arm-r { transform-origin: 74px 74px;  transform-box: view-box; transform: rotate(-12deg); }
-.cat .cat-leg-l { transform-origin: 51.5px 105px; transform-box: view-box; transform: rotate(4deg); }
-.cat .cat-leg-r { transform-origin: 68.5px 105px; transform-box: view-box; transform: rotate(-4deg); }
-.cat .cat-ear-l { transform-origin: 44px 28px; transform-box: view-box; }
-.cat .cat-ear-r { transform-origin: 76px 28px; transform-box: view-box; }
-.cat .cat-eyes  { transform-origin: 60px 38px; transform-box: view-box; animation: cat-blink 4.5s infinite; }
+.cat .cat-head  { transform-origin: 60px 72px;  transform-box: view-box; }
+.cat .cat-tail  { transform-origin: 80px 120px; transform-box: view-box; }
+.cat .cat-arm-l { transform-origin: 39px 82px;  transform-box: view-box; transform: rotate(12deg); }
+.cat .cat-arm-r { transform-origin: 81px 82px;  transform-box: view-box; transform: rotate(-12deg); }
+.cat .cat-leg-l { transform-origin: 49px 113px; transform-box: view-box; transform: rotate(4deg); }
+.cat .cat-leg-r { transform-origin: 71px 113px; transform-box: view-box; transform: rotate(-4deg); }
+.cat .cat-ear-l { transform-origin: 42px 30px; transform-box: view-box; }
+.cat .cat-ear-r { transform-origin: 78px 30px; transform-box: view-box; }
+.cat .cat-eyes  { transform-origin: 60px 46px; transform-box: view-box; animation: cat-blink 4.5s infinite; }
 .cat .cat-eyes-closed { opacity: 0; }
-.cat .cat-tongue { transform-origin: 60px 51px; transform-box: view-box; transform: scaleY(0); }
+.cat .cat-tongue { transform-origin: 60px 59.5px; transform-box: view-box; transform: scaleY(0); }
 .cat * { transition: transform .15s ease-out; }
 .cat-zzz { position: absolute; top: 0; right: 4px; font-weight: 700; color: var(--muted); opacity: 0; pointer-events: none; }
+
+/* Lottie dance (maracas) + nap. Once loaded they replace the drawing in those
+   two states; the drawing fades out and the animation pops in. */
+.cat > svg, .cat.dance > svg { transition: opacity .2s ease, transform .35s var(--ease); transform-origin: 50% 100%; }
+.cat.lottie-on > svg { opacity: 0; transform: scale(.85); }
+.cat .cat-anim, .cat.dance .cat-anim {
+  position: absolute; pointer-events: none; opacity: 0; transform: scale(.7); transform-origin: 50% 100%;
+  transition: opacity .2s ease, transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+.cat-anim * { transition: none !important; }
+.cat-anim svg { overflow: visible; }
+.cat-anim[data-anim="dance"] { inset: 0; }
+.cat-anim[data-anim="sleep"] { right: -6%; bottom: 2%; width: 114%; height: 73%; }
+.cat.dance.lottie-on .cat-anim[data-anim="dance"],
+.cat.sleep.lottie-on .cat-anim[data-anim="sleep"] { opacity: 1; transform: none; }
+/* soft floor shadow under the animated cat */
+.cat-anim::before {
+  content: ""; position: absolute; left: 18%; right: 18%; bottom: -3%; height: 8%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.32), transparent);
+}
+.cat.sleep.lottie-on .cat-zzz { top: 18%; right: 2%; }
 
 /* calm: breathing, slow tail, ears twitch on hover */
 .cat.calm .cat-all  { animation: cat-breathe 3s ease-in-out infinite; }

@@ -107,14 +107,72 @@ async function api(path, body) {
   return data;
 }
 
+// ==================================================
+// LOTTIE ANIMATIONS (Bricky's dance + nap, the loading cat)
+// The small lottie_light player (static/vendor) loads a moment after the page;
+// the animations are static/anim/cat-*.json (made by tools/prepare_cat_animations.py).
+// Until they're ready - or if they can't load - the drawn cat and a spinner are used.
+// ==================================================
+const lottieReady = new Promise((resolve) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return resolve(false);
+  const start = () => {
+    const script = el("script", { src: "/static/vendor/lottie_light.min.js" });
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.head.append(script);
+  };
+  if (document.readyState === "complete") setTimeout(start, 400);
+  else addEventListener("load", () => setTimeout(start, 400), { once: true });
+});
+
+const animFiles = {};
+function animData(name) {
+  animFiles[name] ??= fetch(`/static/anim/cat-${name}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return animFiles[name];
+}
+lottieReady.then((ok) => ok && animData("loader"));   // have the loading cat ready before it's needed
+
+// Play animation `name` inside `box`. Resolves to the animation, or null if it isn't available.
+// view = which part of the animation to show ("x y width height"), fit = how it fits the box.
+async function playLottie(box, name, { view, fit = "xMidYMid meet", autoplay = true } = {}) {
+  if (!(await lottieReady)) return null;
+  const data = await animData(name);
+  if (!data || !box.isConnected) return null;
+  const anim = lottie.loadAnimation({
+    container: box, renderer: "svg", loop: true, autoplay,
+    animationData: structuredClone(data),
+    rendererSettings: { viewBoxSize: view, preserveAspectRatio: fit },
+  });
+  if (!anim.isLoaded) await new Promise((done) => anim.addEventListener("DOMLoaded", done));
+  return anim;
+}
+
+// A small spot that shows the curled-up loading cat (a spinner until it's loaded).
+// Returns the spot; call spot.stop() when it's no longer needed.
+function catLoader(size = "") {
+  const spot = el("span", { class: `loader-cat ${size}`.trim() }, el("span", { class: "spinner" }));
+  let anim = null, stopped = false;
+  playLottie(spot, "loader").then((a) => {
+    if (!a) return;
+    if (stopped || !spot.isConnected) return a.destroy();
+    anim = a;
+    spot.querySelector(".spinner")?.remove();
+  });
+  spot.stop = () => { stopped = true; anim?.destroy(); };
+  return spot;
+}
+
 function showLoading(box) {
   const msgs = I18N[lang].loadingMsgs || [t("loading")];
   let i = Math.floor(Math.random() * msgs.length);
   const msg = el("span", { class: "loading-msg", text: msgs[i] });
-  box.replaceChildren(el("div", { class: "loading" }, el("div", { class: "spinner" }), msg));
-  // swap the message every 1.6 s while it's still on screen
+  const spot = catLoader();
+  box.replaceChildren(el("div", { class: "loading-card", role: "status" },
+    spot,
+    el("div", { class: "loading-text" }, el("strong", { text: t("loadingTitle") }), msg, el("span", { class: "loading-bar" }))));
+  // swap the message every 1.6 s while it's on screen; stop the cat once the answer replaces it
   const timer = setInterval(() => {
-    if (!msg.isConnected) return clearInterval(timer);
+    if (!msg.isConnected) { clearInterval(timer); spot.stop(); return; }
     i = (i + 1) % msgs.length;
     msg.textContent = msgs[i];
   }, 1600);

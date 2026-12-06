@@ -168,6 +168,7 @@ const I18N = {
       chips: ["Объясни мой подбор", "Какой утеплитель выбрать для стен?", "Как посчитать количество блоков?"],
     },
     loading: "ИИ думает…",
+    loadingTitle: "Кирпичик уже работает",
     errors: {
       ai_unavailable: "Не удалось получить ответ ИИ. Попробуйте позже.",
       ai_bad_answer: "ИИ вернул непонятный ответ. Попробуйте ещё раз.",
@@ -347,6 +348,7 @@ const I18N = {
       chips: ["Менің таңдауымды түсіндір", "Қабырғаға қандай жылу оқшаулағыш таңдау керек?", "Блок санын қалай есептеймін?"],
     },
     loading: "ЖИ ойлануда…",
+    loadingTitle: "Кірпіш жұмыс істеп жатыр",
     errors: {
       ai_unavailable: "ЖИ жауабын алу мүмкін болмады. Кейінірек қайталаңыз.",
       ai_bad_answer: "ЖИ түсініксіз жауап берді. Қайталап көріңіз.",
@@ -526,6 +528,7 @@ const I18N = {
       chips: ["Explain my selection", "Which insulation for external walls?", "How do I calculate the number of blocks?"],
     },
     loading: "AI is thinking…",
+    loadingTitle: "Bricky is on it",
     errors: {
       ai_unavailable: "Couldn't get an AI answer. Please try again later.",
       ai_bad_answer: "The AI returned an unclear answer. Please try again.",

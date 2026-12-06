@@ -18,6 +18,7 @@ from typing import Literal
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -31,6 +32,8 @@ STATIC_DIR = Path(__file__).with_name("static")
 Lang = Literal["ru", "kk", "en"]
 
 app = FastAPI(title="MaterialMatch AI")
+# Compress text responses (scripts, styles, cat animations, AI answers): much faster on phones.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 @app.middleware("http")

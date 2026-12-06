@@ -23,6 +23,25 @@ function setCatState(state) {
   catState = state;
   cat.classList.remove(...CAT_STATES);
   cat.classList.add(state);
+  syncCatAnims();
+}
+
+// ---------- Lottie dance (maracas) + nap ----------
+// Once loaded, the "dance" and "sleep" states play these chubby-cat animations
+// instead of the drawing (which stays as the fallback). VIEW = the part of each
+// animation that lines up with the drawn cat's spot.
+const CAT_ANIM_VIEW = { dance: "309 195 289 361", sleep: "917 326 1876 1491" };
+const catAnims = {};
+for (const [name, view] of Object.entries(CAT_ANIM_VIEW)) {
+  playLottie($(`#cat .cat-anim[data-anim="${name}"]`), name, { view, fit: "xMidYMax meet", autoplay: false })
+    .then((anim) => { if (anim) { catAnims[name] = anim; syncCatAnims(); } });
+}
+function syncCatAnims() {
+  for (const [name, anim] of Object.entries(catAnims)) {
+    if (catState === name) { if (anim.isPaused) anim.goToAndPlay(0, true); }
+    else if (!anim.isPaused) anim.pause();
+  }
+  cat.classList.toggle("lottie-on", catState in catAnims);
 }
 
 // Play a short animation, then return to "calm".
@@ -156,7 +175,8 @@ async function sendToCat(text) {
   catMessages.push({ role: "user", content: text });
   form.q.value = "";
   renderCatChat();
-  const thinking = el("div", { class: "msg assistant loading" }, el("div", { class: "spinner" }), t("loading"));
+  const spot = catLoader("mini");   // tiny curled-up cat while Bricky thinks
+  const thinking = el("div", { class: "msg assistant loading" }, spot, t("loading"));
   $("#cat-log").append(thinking);
   $("#cat-log").scrollTop = $("#cat-log").scrollHeight;
 
@@ -171,6 +191,8 @@ async function sendToCat(text) {
       catMessages.pop();   // let the user resend the same question
       form.q.value = text;
       thinking.replaceWith(el("div", { class: "msg assistant error", text: errText(err) }));
+    } finally {
+      spot.stop();
     }
   });
 }
