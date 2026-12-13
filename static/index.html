@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="kk" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -32,18 +32,14 @@
 </head>
 <body>
 
-  <!-- ===== Language picker (shown first, until a language is chosen) ===== -->
-  <div id="lang-screen" class="lang-screen" hidden>
-    <div class="lang-card">
-      <img class="logo big" src="/static/icons/favicon.svg" alt="">
-      <h1>MaterialMatch</h1>
-      <p class="muted">Тілді таңдаңыз · Выберите язык · Choose your language</p>
-      <div class="lang-buttons">
-        <button data-pick-lang="kk">Қазақша</button>
-        <button data-pick-lang="ru">Русский</button>
-        <button data-pick-lang="en">English</button>
-      </div>
-    </div>
+  <!-- ===== First visit: the site opens in Kazakh; this strip offers the other languages (app.js) ===== -->
+  <div id="lang-island" class="lang-island" role="dialog" aria-label="Тіл · Язык · Language" hidden>
+    <span class="li-text">Тіл · Язык · Language</span>
+    <span class="li-buttons">
+      <button type="button" data-pick-lang="kk">Қазақша</button>
+      <button type="button" data-pick-lang="ru">Русский</button>
+      <button type="button" data-pick-lang="en">English</button>
+    </span>
   </div>
 
   <!-- ===== Main app ===== -->

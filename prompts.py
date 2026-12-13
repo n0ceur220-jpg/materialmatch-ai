@@ -33,7 +33,7 @@ RULES:
 
 
 def system_prompt(lang):
-    return BASE_RULES.format(language=LANGUAGES.get(lang, "Russian"))
+    return BASE_RULES.format(language=LANGUAGES.get(lang, "Kazakh"))
 
 
 def select_prompt(project):

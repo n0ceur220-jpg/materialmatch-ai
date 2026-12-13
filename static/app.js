@@ -45,7 +45,7 @@ function nowText() {
 
 // Format numbers the local way (1 234,5 / 1,234.5).
 function fmt(n, digits = 2) {
-  const locale = { ru: "ru-RU", kk: "kk-KZ", en: "en-US" }[lang] || "ru-RU";
+  const locale = { ru: "ru-RU", kk: "kk-KZ", en: "en-US" }[lang] || "kk-KZ";
   return Number(n).toLocaleString(locale, { maximumFractionDigits: digits });
 }
 // Same, with a real minus sign for temperatures: -31.2 -> "−31,2"
@@ -89,9 +89,8 @@ function applyLanguage() {
 }
 
 function setLanguage(code) {
-  lang = I18N[code] ? code : "ru";
+  lang = I18N[code] ? code : "kk";   // Kazakh is the default
   store("mm_lang", lang);
-  $("#lang-screen").hidden = true;
   $("#app").hidden = false;
   $("#cat-widget").hidden = false;
   applyLanguage();
@@ -1070,7 +1069,25 @@ onLang(() => {
   if (currentView === "tool") loadPanelPhoto($(`#tab-${currentTab} .panel-head`));
 });
 
-$$("[data-pick-lang]").forEach((b) => b.addEventListener("click", () => setLanguage(b.dataset.pickLang)));
+// First visit: the site opens in Kazakh, and a small strip under the top bar offers
+// Russian and English for a few seconds (or until a language is picked).
+function showLangIsland() {
+  const box = $("#lang-island");
+  $$("[data-pick-lang]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pickLang === lang)));
+  box.hidden = false;
+  let hovered = false;
+  box.addEventListener("pointerenter", () => (hovered = true));
+  box.addEventListener("pointerleave", () => (hovered = false));
+  const later = () => { if (hovered || box.contains(document.activeElement)) setTimeout(later, 3000); else hideLangIsland(); };
+  setTimeout(later, 12000);
+}
+function hideLangIsland() {
+  const box = $("#lang-island");
+  if (box.hidden || box.classList.contains("out")) return;
+  box.classList.add("out");
+  setTimeout(() => { box.hidden = true; box.classList.remove("out"); }, 320);
+}
+$$("[data-pick-lang]").forEach((b) => b.addEventListener("click", () => { setLanguage(b.dataset.pickLang); hideLangIsland(); }));
 $("#lang-switch").addEventListener("change", (e) => setLanguage(e.target.value));
 
 // Always open at the top of the page.
@@ -1083,5 +1100,5 @@ window.addEventListener("DOMContentLoaded", () => {
   $("#year").textContent = new Date().getFullYear();
   store("mm_user", null);   // the old demo sign-in (name only, this browser) is replaced by real accounts
   if (lang && I18N[lang]) setLanguage(lang);
-  else $("#lang-screen").hidden = false;   // first visit: ask for the language
+  else { setLanguage("kk"); showLangIsland(); }   // first visit: Kazakh, plus a strip to pick another language
 });

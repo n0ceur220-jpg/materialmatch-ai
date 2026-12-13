@@ -124,21 +124,22 @@ button[aria-busy="true"] { cursor: progress; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; flex: none; }
 .brand:hover .logo { transform: rotate(-10deg) scale(1.08); }
 
-/* ---------- Language screen ---------- */
-.lang-screen { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
-.lang-card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow);
-  padding: 40px 28px; text-align: center; width: min(440px, 100%); animation: pop-in .5s var(--spring) both;
+/* ---------- First visit: language strip under the top bar ---------- */
+.lang-island {
+  position: fixed; top: calc(var(--appbar-h) + env(safe-area-inset-top) + 10px); left: 50%; z-index: 80; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px; background: #121214; color: #f5f5f6; border: 1px solid rgba(255, 255, 255, .12); border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .45); animation: island-in .5s var(--spring) both;
 }
-.lang-card h1 { font-size: 2rem; margin: 18px 0 8px; }
-.lang-buttons { display: grid; gap: 10px; margin-top: 24px; }
-.lang-buttons button {
-  font: inherit; font-size: 1.05rem; font-weight: 600; min-height: 54px; border-radius: var(--r); cursor: pointer;
-  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text);
-  transition: background-color .15s, border-color .15s, color .15s, transform .18s var(--ease-out);
+.lang-island.out { animation: island-out .3s var(--ease-out) forwards; }
+.li-text { font-size: .82rem; font-weight: 600; color: #b9b9c0; }
+.li-buttons { display: flex; gap: 4px; }
+.lang-island button {
+  font: inherit; font-size: .88rem; font-weight: 600; min-height: 38px; padding: 6px 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .16); background: transparent; color: #f5f5f6; transition: background-color .15s, border-color .15s;
 }
-.lang-buttons button:hover { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.lang-buttons button:active { transform: scale(.98); }
+.lang-island button:hover { border-color: var(--accent); }
+.lang-island button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
 
 /* ---------- Top bar ---------- */
 .appbar {
