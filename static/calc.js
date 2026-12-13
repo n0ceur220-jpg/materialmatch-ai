@@ -177,6 +177,7 @@ $("#calc-form").addEventListener("submit", (e) => {
       el("button", { class: "primary", type: "button", text: t("calc.toEstimate"), onclick: () => prefillEstimate(res.main.material, qtyText) }),
       saveBtn),
   )));
+  revealResult(box);
 });
 
 onLang(() => { renderCalcTypes(); renderCalcFields(); });

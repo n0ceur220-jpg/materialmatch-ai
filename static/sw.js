@@ -8,14 +8,15 @@
 // - AI requests (/api/...) are never saved: they need the internet. Offline, the
 //   calculator, the material categories, the climate numbers and your projects still work.
 
-const CACHE = "mm-app-v1";   // change the number to throw away old saved files
+const CACHE = "mm-app-v2";   // change the number to throw away old saved files
 const APP_FILES = [
   "/",
   "/static/style.css",
-  "/static/i18n.js", "/static/materials.js", "/static/app.js", "/static/calc.js", "/static/climate.js",
-  "/static/photo.js", "/static/projects.js", "/static/cat.js", "/static/scene.js", "/static/account.js",
-  "/static/pwa.js", "/static/climate.json", "/manifest.webmanifest",
-  "/static/icons/favicon.svg", "/static/icons/icon-192.png", "/static/icons/apple-touch-icon.png",
+  "/static/i18n.js", "/static/materials.js", "/static/firebase-config.js", "/static/app.js", "/static/calc.js",
+  "/static/weather.js", "/static/climate.js", "/static/prices.js", "/static/photo.js", "/static/projects.js",
+  "/static/cat.js", "/static/account.js", "/static/pwa.js",
+  "/static/climate.json", "/static/kz-map.json", "/manifest.webmanifest",
+  "/static/icons/favicon.svg", "/static/icons/bricky.svg", "/static/icons/icon-192.png", "/static/icons/apple-touch-icon.png",
   "/static/anim/cat-dance.json", "/static/anim/cat-sleep.json", "/static/anim/cat-loader.json",
   "/static/vendor/lottie_light.min.js",
 ];

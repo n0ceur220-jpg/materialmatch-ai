@@ -66,7 +66,7 @@ function say(text, ms = 4500) {
 const randomGreeting = () => {
   // signed in to the demo account (account.js)? then greet by name now and then
   const user = typeof getUser === "function" ? getUser() : null;
-  if (user && Math.random() < 0.5) return t("account.hello").replace("{name}", user.name);
+  if (user && Math.random() < 0.5) return t("auth.hello").replace("{name}", user.name);
   const g = t("cat.greetings");
   return g[Math.floor(Math.random() * g.length)];
 };
@@ -141,7 +141,7 @@ function renderChips() {
 // A short summary of what the user has in their project, so the cat can help with it.
 function projectContext() {
   const p = getCurrent();
-  const out = [`Project: ${p.name}`, `Open tab in the app: ${currentTab}`];
+  const out = [`Project: ${p.name}`, `Open screen in the app: ${currentView === "tool" ? currentTab : currentView}`];
   const s = p.selection;
   if (s) {
     out.push(`Last selection for: ${s.project.building}, ${s.project.purpose}, area ${s.project.area}, budget ${s.project.budget}, look: ${s.project.appearance}`);
@@ -218,8 +218,6 @@ setInterval(() => {
   if ((Date.now() - lastActivity) / 1000 > 20 && catState !== "sleep" && Math.random() < 0.3) say(randomGreeting(), 3500);
 }, 30000);
 
-// A shared link pasted into an already-open tab.
-window.addEventListener("hashchange", () => { sharedChecked = false; openSharedLink(); });
 
 // Every "Ask Bricky" button (header, hero, "How it works" cards) opens the chat with a blep.
 document.addEventListener("click", (e) => {

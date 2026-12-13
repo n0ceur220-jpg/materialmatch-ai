@@ -4,13 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy policy · MaterialMatch AI</title>
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#0a0a0b">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <script>
+    (function () {   /* dark or light, like the site */
+      var pick = "auto";
+      try { pick = localStorage.getItem("mm_theme") || "auto"; } catch (e) {}
+      if (pick !== "dark" && pick !== "light") pick = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = pick;
+    })();
+  </script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -18,8 +26,8 @@
        The contact placeholder is filled in by main.py from the CONTACT setting (or those lines are left out). -->
   <header class="topbar">
     <a class="brand" href="/">
-      <img class="brand-mark" src="/static/icons/favicon.svg" alt="">
-      <strong>MaterialMatch<span class="accent"> AI</span></strong>
+      <img class="logo" src="/static/icons/favicon.svg" alt="">
+      <span class="brand-name">MaterialMatch</span>
     </a>
     <nav class="legal-langs" aria-label="Language">
       <button type="button" data-show="kk">Қазақша</button>
@@ -32,25 +40,41 @@
     <!-- ===================== Қазақша ===================== -->
     <article lang="kk" data-lang="kk" hidden>
       <h1>Құпиялылық саясаты</h1>
-      <p class="muted">Жаңартылған күні: 2026 жылғы 6 желтоқсан</p>
+      <p class="muted">Жаңартылған күні: 2026 жылғы 13 желтоқсан</p>
       <p>MaterialMatch AI («сайт») құрылыс материалдарын таңдауға, салыстыруға, мөлшерін есептеуге және смета жасауға көмектеседі. Бұл бетте сайтты пайдаланғанда деректеріңізге не болатыны түсіндірілген.</p>
 
       <h2>Қысқаша</h2>
       <ul>
-        <li>Тіркелу мен аккаунт жоқ. Cookie, жарнама, аналитика және бақылау жоқ.</li>
-        <li>Жобаларыңыз бен Кірпішпен чат тек өз браузеріңізде сақталады.</li>
+        <li>Аккаунт міндетті емес. Аккаунтсыз жобаларыңыз бен Кірпішпен чат тек өз браузеріңізде сақталады.</li>
+        <li>Аккаунт жасасаңыз, Google Firebase поштаңызды, атыңызды және жобаларыңызды сақтайды, сонда оларды кез келген құрылғыда ашасыз. Аккаунтты және ондағының бәрін кез келген уақытта жоя аласыз.</li>
         <li>ЖИ-ге жіберген мәтін мен суреттер жауап алу үшін Groq ЖИ қызметіне беріледі. Біз оларды сақтамаймыз.</li>
+        <li>Жарнама, аналитика және бақылау жоқ.</li>
       </ul>
 
       <h2>Браузеріңізде не сақталады</h2>
-      <p>Таңдалған тіл, жобаларыңыз (таңдаулар, таңдалған материалдар, есептер, сметалар, фото талдау нәтижелері, климат тексерулері), таңдалған қала, демо аккаунттың аты мен аватар түсі және Кірпішпен чат құрылғыңыздағы браузердің жергілікті жадында сақталады. ЖИ функцияларын пайдаланбасаңыз, олар біздің серверге жіберілмейді. Оларды өшіру үшін «Жобалар» бөлімінде жобаларды жойыңыз, чатта «Тазалау» батырмасын басыңыз немесе браузер баптауларында осы сайттың деректерін тазалаңыз.</p>
+      <p>Таңдалған тіл мен тақырып, жобаларыңыз (таңдаулар, таңдалған материалдар, есептер, сметалар, фото талдау нәтижелері, климат тексерулері), таңдалған қала және Кірпішпен чат құрылғыңыздағы браузердің жергілікті жадында сақталады. ЖИ функцияларын пайдаланбасаңыз, олар біздің серверге жіберілмейді. Аккаунтқа кірген кезде, сайт тез жұмыс істеуі үшін аккаунт жобаларының көшірмесі де осында сақталады, шыққанда ол өшіріледі. Жергілікті деректерді өшіру үшін «Жобалар» бөлімінде жобаларды жойыңыз, чатта «Тазалау» батырмасын басыңыз немесе браузер баптауларында осы сайттың деректерін тазалаңыз.</p>
+
+      <h2>Аккаунттар (міндетті емес)</h2>
+      <p>Аккаунт жасасаңыз немесе Google арқылы кірсеңіз, кіру мен жобаларыңызды Google-дың Firebase қызметі жүргізеді (Google LLC; Firebase үшін Google біздің деректерді өңдеушіміз ретінде әрекет етеді):</p>
+      <ul>
+        <li>Firebase Authentication пошта мекенжайыңызды, атыңызды, ал Google арқылы кірсеңіз, Google профиліңіздегі аты мен суретінің сілтемесін сақтайды. Құпиясөзді Firebase қорғалған (хештелген) түрде сақтайды, оны біз де, біздің сервер де ешқашан көрмейміз.</li>
+        <li>Cloud Firestore жобаларыңызды сақтайды, сонда олар сіз кірген кез келген құрылғыда ашылады. Оларды тек сіз оқи және өзгерте аласыз (дерекқор ережелері).</li>
+        <li>Деректер Қазақстаннан тыс Google серверлерінде сақталуы және өңделуі мүмкін: <a href="https://firebase.google.com/support/privacy" rel="noopener">Firebase құпиялылығы</a>.</li>
+        <li>Бұл деректерді тек сізді кіргізу және жобаларыңызды сақтау үшін қолданамыз. Біз оларды сатпаймыз, ЖИ функциялары поштаңызды не атыңызды алмайды.</li>
+        <li>Бәрін өшіру үшін: «Профиль», содан кейін «Аккаунтты жою». Бұл аккаунтты және ондағы барлық жобаны жояды. Жай шығу аккаунтты сақтайды.</li>
+        <li>Firebase коды Google серверлерінен тек кіру терезесін ашқанда немесе аккаунтта болғанда жүктеледі, сол кезде Google IP-мекенжайыңызды алады.</li>
+      </ul>
+      <p>Аккаунт жасау арқылы сіз осы өңдеуге келісім бересіз. Келісімді аккаунтты жою арқылы қайтарып ала аласыз.</p>
 
       <h2>ЖИ функцияларын пайдаланғанда не жіберіледі</h2>
-      <p>Таңдау, баламаларды іздеу, салыстыру, фото талдау немесе Кірпішпен чат функцияларын пайдаланғанда, енгізген мәтініңіз жауап алу үшін біздің сервер арқылы ЖИ моделін іске қосатын Groq, Inc. компаниясына жіберіледі. Чат үшін ағымдағы жобаңыздың қысқаша сипаттамасы да жіберіледі, сонда Кірпіш оған сүйене алады. Фото талдау үшін таңдалған сурет жіберіледі (ұзын жағы 1280 пиксельге дейін кішірейтіледі). Біздің сервер бұл деректерді тек әрі қарай жібереді және сақтамайды. Groq оларды өз <a href="https://groq.com/privacy-policy" rel="noopener">құпиялылық саясаты</a> бойынша өңдейді. Суреттің өзі жобаға сақталмайды, тек талдау мәтіні сақталады.</p>
+      <p>Таңдау, баламаларды іздеу, салыстыру, климатты тексеру, фото талдау немесе Кірпішпен чат функцияларын пайдаланғанда, енгізген мәтініңіз жауап алу үшін біздің сервер арқылы ЖИ моделін іске қосатын Groq, Inc. компаниясына жіберіледі. Чат үшін ағымдағы жобаңыздың қысқаша сипаттамасы да жіберіледі, сонда Кірпіш оған сүйене алады. Фото талдау үшін таңдалған сурет жіберіледі (ұзын жағы 1280 пиксельге дейін кішірейтіледі). Біздің сервер бұл деректерді тек әрі қарай жібереді және сақтамайды. Groq оларды өз <a href="https://groq.com/privacy-policy" rel="noopener">құпиялылық саясаты</a> бойынша өңдейді. Суреттің өзі жобаға сақталмайды, тек талдау мәтіні сақталады.</p>
       <p>Жеке деректерді (аты-жөні, телефон, мекенжай) енгізбеңіз және адамдардың немесе құжаттардың суретін жүктемеңіз.</p>
 
+      <h2>Онлайн ауа райы мен бағалар</h2>
+      <p>Ауа райы Open-Meteo.com-нан, бағалар жеткізушілердің ашық прайс-парақтарынан (iron-group.kz, metallinvest.kz) алынады. Оларды біздің сервер өзі алады: браузеріңіз бұл қызметтерге хабарласпайды және оларға сіз туралы ештеңе жіберілмейді. Жеткізушілердің сілтемелері олардың сайтын тек сіз басқанда ашады.</p>
+
       <h2>Техникалық деректер</h2>
-      <p>Сервисті шамадан тыс жүктемеден қорғау үшін біздің сервер ЖИ мен фотоға жасалған әр сұраудың IP-мекенжайын сұраулар санын шектеу мақсатында жадта қысқа уақыт (шамамен 10 минут) сақтайды. Ол дискіге жазылмайды.</p>
+      <p>Сервисті шамадан тыс жүктемеден қорғау үшін біздің сервер ЖИ-ге, фотоға, ауа райы мен бағаларға жасалған әр сұраудың IP-мекенжайын сұраулар санын шектеу мақсатында жадта қысқа уақыт (шамамен 10 минут) сақтайды. Ол дискіге жазылмайды.</p>
       <p>Сайт Render (Render Services, Inc.) хостингінде жұмыс істейді. Кез келген хостинг сияқты, Render сервистің жұмысы мен қауіпсіздігі үшін стандартты сұрау журналдарын (IP-мекенжай, уақыт, сұралған бет немесе мекенжай) жүргізеді: <a href="https://render.com/privacy" rel="noopener">Render құпиялылық саясаты</a>.</p>
 
       <h2>Материал суреттері мен қаріптер</h2>
@@ -72,25 +96,41 @@
     <!-- ===================== Русский ===================== -->
     <article lang="ru" data-lang="ru">
       <h1>Политика конфиденциальности</h1>
-      <p class="muted">Обновлено: 6 декабря 2026 г.</p>
+      <p class="muted">Обновлено: 13 декабря 2026 г.</p>
       <p>MaterialMatch AI («сайт») помогает подобрать строительные материалы, сравнить их, посчитать количество и составить смету. Здесь описано, что происходит с вашими данными, когда вы пользуетесь сайтом.</p>
 
       <h2>Коротко</h2>
       <ul>
-        <li>Без регистрации и аккаунтов. Без cookie, рекламы, аналитики и слежения.</li>
-        <li>Ваши проекты и переписка с Кирпичиком хранятся только в вашем браузере.</li>
+        <li>Аккаунт не обязателен. Без него ваши проекты и переписка с Кирпичиком хранятся только в вашем браузере.</li>
+        <li>Если вы создадите аккаунт, Google Firebase хранит вашу почту, имя и проекты, чтобы вы открывали их на любом устройстве. Аккаунт и всё в нём можно удалить в любой момент.</li>
         <li>Текст и фото, которые вы отправляете ИИ, передаются ИИ-сервису Groq, чтобы получить ответ. Мы их не храним.</li>
+        <li>Без рекламы, аналитики и слежения.</li>
       </ul>
 
       <h2>Что хранится в вашем браузере</h2>
-      <p>Выбранный язык, ваши проекты (подборы, выбранные материалы, расчёты, сметы, результаты анализа фото, проверки климата), выбранный город, имя и цвет аватара демо-аккаунта и переписка с Кирпичиком сохраняются в локальном хранилище браузера на вашем устройстве. Если вы не пользуетесь функциями ИИ, они не отправляются на наш сервер. Чтобы их удалить, удалите проекты во вкладке «Проекты», нажмите «Очистить» в чате или очистите данные этого сайта в настройках браузера.</p>
+      <p>Выбранные язык и тема, ваши проекты (подборы, выбранные материалы, расчёты, сметы, результаты анализа фото, проверки климата), выбранный город и переписка с Кирпичиком сохраняются в локальном хранилище браузера на вашем устройстве. Если вы не пользуетесь функциями ИИ, на наш сервер они не отправляются. Когда вы вошли в аккаунт, здесь также хранится копия проектов аккаунта, чтобы сайт работал быстро; при выходе она удаляется. Чтобы удалить локальные данные, удалите проекты в разделе «Проекты», нажмите «Очистить» в чате или очистите данные этого сайта в настройках браузера.</p>
+
+      <h2>Аккаунты (по желанию)</h2>
+      <p>Если вы создаёте аккаунт или входите через Google, вход и ваши проекты обслуживает Firebase, сервис Google (Google LLC; для Firebase Google действует как наш обработчик данных):</p>
+      <ul>
+        <li>Firebase Authentication хранит вашу почту, имя, а при входе через Google ещё имя и ссылку на фото из профиля Google. Пароль Firebase хранит в защищённом (хешированном) виде; ни мы, ни наш сервер его никогда не видим.</li>
+        <li>Cloud Firestore хранит ваши проекты, чтобы они открывались на любом устройстве, где вы вошли. Читать и менять их можете только вы (правила базы данных).</li>
+        <li>Данные могут храниться и обрабатываться на серверах Google за пределами Казахстана: <a href="https://firebase.google.com/support/privacy" rel="noopener">конфиденциальность Firebase</a>.</li>
+        <li>Мы используем эти данные только для входа и хранения ваших проектов. Мы их не продаём, а функции ИИ не получают вашу почту и имя.</li>
+        <li>Чтобы удалить всё: «Профиль», затем «Удалить аккаунт». Это удалит аккаунт и все проекты в нём. Простой выход аккаунт сохраняет.</li>
+        <li>Код Firebase загружается с серверов Google, только когда вы открываете окно входа или уже вошли; тогда Google получает ваш IP-адрес.</li>
+      </ul>
+      <p>Создавая аккаунт, вы соглашаетесь на эту обработку. Согласие можно отозвать, удалив аккаунт.</p>
 
       <h2>Что отправляется при использовании ИИ</h2>
-      <p>Когда вы пользуетесь подбором, поиском аналогов, сравнением, анализом фото или чатом с Кирпичиком, введённый вами текст через наш сервер передаётся компании Groq, Inc., которая запускает модель ИИ, чтобы получить ответ. Для чата также передаётся краткое описание вашего текущего проекта, чтобы Кирпичик мог на него опираться. Для анализа фото передаётся выбранное фото (уменьшенное до 1280 пикселей по длинной стороне). Наш сервер только передаёт эти данные дальше и не сохраняет их. Groq обрабатывает их по своей <a href="https://groq.com/privacy-policy" rel="noopener">политике конфиденциальности</a>. Само фото в проект не сохраняется, только текст анализа.</p>
+      <p>Когда вы пользуетесь подбором, поиском аналогов, сравнением, проверкой климата, анализом фото или чатом с Кирпичиком, введённый вами текст через наш сервер передаётся компании Groq, Inc., которая запускает модель ИИ, чтобы получить ответ. Для чата также передаётся краткое описание вашего текущего проекта, чтобы Кирпичик мог на него опираться. Для анализа фото передаётся выбранное фото (уменьшенное до 1280 пикселей по длинной стороне). Наш сервер только передаёт эти данные дальше и не сохраняет их. Groq обрабатывает их по своей <a href="https://groq.com/privacy-policy" rel="noopener">политике конфиденциальности</a>. Само фото в проект не сохраняется, только текст анализа.</p>
       <p>Пожалуйста, не вводите личные данные (имена, телефоны, адреса) и не загружайте фото людей или документов.</p>
 
+      <h2>Погода и цены онлайн</h2>
+      <p>Погода берётся с Open-Meteo.com, цены из открытых прайс-листов поставщиков (iron-group.kz, metallinvest.kz). Их получает наш сервер: ваш браузер к этим сервисам не обращается, и о вас им ничего не передаётся. Ссылки на поставщиков открывают их сайты, только если вы по ним нажмёте.</p>
+
       <h2>Технические данные</h2>
-      <p>Чтобы защитить сервис от перегрузки, наш сервер ненадолго (примерно на 10 минут) хранит в памяти IP-адрес каждого запроса к ИИ и к фото, чтобы ограничивать число запросов. На диск он не записывается.</p>
+      <p>Чтобы защитить сервис от перегрузки, наш сервер ненадолго (примерно на 10 минут) хранит в памяти IP-адрес каждого запроса к ИИ, фото, погоде и ценам, чтобы ограничивать число запросов. На диск он не записывается.</p>
       <p>Сайт работает на хостинге Render (Render Services, Inc.). Как и любой хостинг, Render ведёт стандартные журналы запросов (IP-адрес, время, запрошенная страница или адрес), чтобы обеспечивать работу и защиту сервиса: <a href="https://render.com/privacy" rel="noopener">политика конфиденциальности Render</a>.</p>
 
       <h2>Фото материалов и шрифты</h2>
@@ -112,25 +152,41 @@
     <!-- ===================== English ===================== -->
     <article lang="en" data-lang="en" hidden>
       <h1>Privacy policy</h1>
-      <p class="muted">Last updated: 6 December 2026</p>
+      <p class="muted">Last updated: 13 December 2026</p>
       <p>MaterialMatch AI ("the site") helps you choose construction materials, compare them, count quantities and estimate costs. This page explains what happens to your data when you use it.</p>
 
       <h2>In short</h2>
       <ul>
-        <li>No sign-up and no accounts. No cookies, ads, analytics or tracking.</li>
-        <li>Your projects and your chat with Bricky stay in your own browser.</li>
+        <li>Accounts are optional. Without one, your projects and your chat with Bricky stay only in your own browser.</li>
+        <li>If you create an account, Google Firebase keeps your email, name and projects so you can open them on any device. You can delete the account and everything in it at any time.</li>
         <li>Text and photos you send to the AI go to the AI service Groq to get an answer. We don't keep them.</li>
+        <li>No ads, analytics or tracking.</li>
       </ul>
 
       <h2>What is stored in your browser</h2>
-      <p>Your chosen language, your projects (selections, chosen materials, calculations, estimates, photo analysis results, climate checks), the city you picked, the name and avatar colour of the demo account and your chat with Bricky are saved in your browser's local storage on your device. Unless you use an AI feature, they are not sent to our server. To delete them, delete projects in the Projects tab, press Clear in the chat, or clear this site's data in your browser settings.</p>
+      <p>Your chosen language and theme, your projects (selections, chosen materials, calculations, estimates, photo analysis results, climate checks), the town you picked and your chat with Bricky are saved in your browser's local storage on your device. Unless you use an AI feature, they are not sent to our server. When you are signed in, a copy of your account's projects is kept here too, so the site works quickly; it is removed when you sign out. To delete local data, delete projects in Projects, tap "Clear" in the chat, or clear this site's data in your browser settings.</p>
+
+      <h2>Accounts (optional)</h2>
+      <p>If you create an account or sign in with Google, signing in and your projects are handled by Firebase, a Google service (Google LLC; for Firebase, Google acts as our data processor):</p>
+      <ul>
+        <li>Firebase Authentication keeps your email address, your name and, if you sign in with Google, the name and photo link from your Google profile. If you use a password, Firebase stores it in protected (hashed) form; neither we nor our server ever see it.</li>
+        <li>Cloud Firestore keeps your projects, so they open on every device where you sign in. Only you can read and change them (database rules).</li>
+        <li>Your data may be stored and processed on Google servers outside Kazakhstan: <a href="https://firebase.google.com/support/privacy" rel="noopener">Firebase privacy</a>.</li>
+        <li>We use this data only to sign you in and keep your projects. We don't sell it, and the AI features never receive your email or name.</li>
+        <li>To delete everything: Profile, then "Delete account". This deletes your account and every project in it. Just signing out keeps the account.</li>
+        <li>Firebase's code is loaded from Google's servers only when you open the sign-in window or are signed in; Google then receives your IP address.</li>
+      </ul>
+      <p>By creating an account you agree to this processing. You can withdraw by deleting the account.</p>
 
       <h2>What is sent when you use AI features</h2>
-      <p>When you use Select, Analogs, Compare, Photo or the chat with Bricky, the text you entered is sent through our server to Groq, Inc., the company that runs the AI model, to produce the answer. For the chat, a short summary of your current project is sent too, so Bricky can refer to it. For Photo, the photo you chose is sent (reduced to at most 1280 pixels on the long side). Our server only passes this data on and does not save it. Groq processes it under its own <a href="https://groq.com/privacy-policy" rel="noopener">privacy policy</a>. The photo itself is not saved in your project, only the text of the analysis.</p>
+      <p>When you use Select, Analogs, Compare, Climate, Photo or the chat with Bricky, the text you entered is sent through our server to Groq, Inc., the company that runs the AI model, to produce the answer. For the chat, a short summary of your current project is sent too, so Bricky can refer to it. For Photo, the photo you chose is sent (reduced to at most 1280 pixels on the long side). Our server only passes this data on and does not save it. Groq processes it under its own <a href="https://groq.com/privacy-policy" rel="noopener">privacy policy</a>. The photo itself is not saved in your project, only the text of the analysis.</p>
       <p>Please don't enter personal details (names, phone numbers, addresses) and don't upload photos of people or documents.</p>
 
+      <h2>Live weather and prices</h2>
+      <p>The weather comes from Open-Meteo.com and the prices from suppliers' public price lists (iron-group.kz, metallinvest.kz). Our server fetches them itself: your browser doesn't contact these services and nothing about you is sent to them. Supplier links open their websites only when you click them.</p>
+
       <h2>Technical data</h2>
-      <p>To protect the service from overload, our server keeps the IP address of each AI and photo request in memory for a short time (about 10 minutes) to limit the number of requests. It is not written to disk.</p>
+      <p>To protect the service from overload, our server keeps the IP address of each AI, photo, weather and price request in memory for a short time (about 10 minutes) to limit the number of requests. It is not written to disk.</p>
       <p>The site runs on Render (Render Services, Inc.). Like any host, Render keeps standard request logs (IP address, time, the page or address requested) to run and protect the service: <a href="https://render.com/privacy" rel="noopener">Render privacy policy</a>.</p>
 
       <h2>Material photos and fonts</h2>

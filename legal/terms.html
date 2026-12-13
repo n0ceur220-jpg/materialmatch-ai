@@ -4,13 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms of use · MaterialMatch AI</title>
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#0a0a0b">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <script>
+    (function () {   /* dark or light, like the site */
+      var pick = "auto";
+      try { pick = localStorage.getItem("mm_theme") || "auto"; } catch (e) {}
+      if (pick !== "dark" && pick !== "light") pick = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = pick;
+    })();
+  </script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -18,8 +26,8 @@
        The contact placeholder is filled in by main.py from the CONTACT setting (or those lines are left out). -->
   <header class="topbar">
     <a class="brand" href="/">
-      <img class="brand-mark" src="/static/icons/favicon.svg" alt="">
-      <strong>MaterialMatch<span class="accent"> AI</span></strong>
+      <img class="logo" src="/static/icons/favicon.svg" alt="">
+      <span class="brand-name">MaterialMatch</span>
     </a>
     <nav class="legal-langs" aria-label="Language">
       <button type="button" data-show="kk">Қазақша</button>
@@ -32,7 +40,7 @@
     <!-- ===================== Қазақша ===================== -->
     <article lang="kk" data-lang="kk" hidden>
       <h1>Пайдалану шарттары</h1>
-      <p class="muted">Жаңартылған күні: 2026 жылғы 6 желтоқсан</p>
+      <p class="muted">Жаңартылған күні: 2026 жылғы 13 желтоқсан</p>
       <p>MaterialMatch AI («сайт») пайдалану арқылы сіз осы шарттармен келісесіз.</p>
 
       <h2>Сервис</h2>
@@ -43,6 +51,12 @@
 
       <h2>Есептер мен сметалар</h2>
       <p>Калькулятор типтік шығын нормаларын және сіз енгізген өлшемдерді пайдаланады. Смета мөлшерді сіз енгізген бағаға көбейтеді, сайт бағаларды бермейді. Қор қосып, мөлшері мен бағасын жеткізушімен тексеріңіз.</p>
+
+      <h2>Аккаунттар</h2>
+      <p>Аккаунт тегін әрі міндетті емес. Құпиясөзіңізді құпия ұстаңыз, оны басқа сайттарда қолданбаңыз. Аккаунтты кез келген уақытта «Профиль» бөлімінде жоюға болады. Осы шарттарды бұзатын аккаунттарды біз жоя аламыз.</p>
+
+      <h2>Онлайн бағалар мен ауа райы</h2>
+      <p>Бағалар жеткізушілер өз сайттарында жариялағандай көрсетіледі (жеткізусіз), ал ауа райы Open-Meteo.com-нан алынады. Олар ескірген немесе қате болуы мүмкін: сатып алмас бұрын бағаны жеткізушімен нақтылаңыз.</p>
 
       <h2>Адал пайдалану</h2>
       <p>Сервисті шамадан тыс жүктемеңіз және бұзуға тырыспаңыз, автоматты жаппай сұраулар жібермеңіз, заңсыз немесе қорлайтын материалдарды, басқа адамдардың жеке деректерін және адамдардың суреттерін жүктемеңіз. Сервис бәріне қолжетімді болуы үшін бір келушінің ЖИ-ге сұраулар саны шектелген (қазір 10 минутта 30 сұрау).</p>
@@ -71,7 +85,7 @@
     <!-- ===================== Русский ===================== -->
     <article lang="ru" data-lang="ru">
       <h1>Условия использования</h1>
-      <p class="muted">Обновлено: 6 декабря 2026 г.</p>
+      <p class="muted">Обновлено: 13 декабря 2026 г.</p>
       <p>Пользуясь MaterialMatch AI («сайт»), вы соглашаетесь с этими условиями.</p>
 
       <h2>Сервис</h2>
@@ -82,6 +96,12 @@
 
       <h2>Расчёты и сметы</h2>
       <p>Калькулятор использует типовые нормы расхода и введённые вами размеры. Смета умножает количество на цену, которую вводите вы, сайт цены не предоставляет. Заложите запас и сверьте количество и цены с поставщиком.</p>
+
+      <h2>Аккаунты</h2>
+      <p>Аккаунт бесплатный и не обязателен. Храните пароль в тайне и не используйте его на других сайтах. Аккаунт можно удалить в любой момент в разделе «Профиль». Аккаунты, нарушающие эти условия, мы можем удалить.</p>
+
+      <h2>Цены и погода онлайн</h2>
+      <p>Цены показываются так, как их публикуют поставщики на своих сайтах (без доставки), а погода берётся с Open-Meteo.com. Они могут быть устаревшими или неточными: перед покупкой уточняйте цену у поставщика.</p>
 
       <h2>Честное использование</h2>
       <p>Не перегружайте сервис и не пытайтесь его взломать, не отправляйте автоматические массовые запросы, не загружайте незаконные или оскорбительные материалы, чужие личные данные и фото людей. Чтобы сервис был доступен всем, число запросов к ИИ от одного посетителя ограничено (сейчас 30 запросов за 10 минут).</p>
@@ -110,7 +130,7 @@
     <!-- ===================== English ===================== -->
     <article lang="en" data-lang="en" hidden>
       <h1>Terms of use</h1>
-      <p class="muted">Last updated: 6 December 2026</p>
+      <p class="muted">Last updated: 13 December 2026</p>
       <p>By using MaterialMatch AI ("the site") you agree to these terms.</p>
 
       <h2>The service</h2>
@@ -121,6 +141,12 @@
 
       <h2>Calculations and estimates</h2>
       <p>The calculator uses typical consumption rates and the sizes you enter. The estimate multiplies the quantity by the price you enter; the site does not provide prices. Add a reserve and confirm quantities and prices with your supplier.</p>
+
+      <h2>Accounts</h2>
+      <p>Accounts are free and optional. Keep your password secret and don't reuse it on other sites. You can delete your account at any time in Profile. We may remove accounts that break these terms.</p>
+
+      <h2>Live prices and weather</h2>
+      <p>Prices are shown as the suppliers publish them on their own websites (without delivery), and the weather comes from Open-Meteo.com. They can be out of date or wrong: confirm the price with the supplier before you buy.</p>
 
       <h2>Fair use</h2>
       <p>Please don't overload or try to break the service, send automated mass requests, or upload illegal or offensive content, other people's personal data or photos of people. To keep the service available for everyone, the number of AI requests per visitor is limited (currently 30 requests per 10 minutes).</p>

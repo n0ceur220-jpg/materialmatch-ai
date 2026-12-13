@@ -15,14 +15,16 @@ if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => { /* site still works without it */ }));
 }
 
+// The button sits in the top bar on computers and under Profile > Settings everywhere.
 function renderInstall() {
-  const box = $("#install");
-  const show = !runningAsApp && (installPrompt || isIOS);
-  box.hidden = !show;
-  if (!show) { box.replaceChildren(); return; }
-  box.replaceChildren(el("button", { class: "btn ghost small install-btn", type: "button", title: t("app.install"), onclick: installApp },
-    installIcon(), el("span", { class: "hide-narrow", text: t("app.install") })));
-  box.querySelector("button").setAttribute("aria-label", t("app.install"));
+  const show = !runningAsApp && !!(installPrompt || isIOS);
+  $("#install-row").hidden = !show;
+  for (const box of [$("#install"), $("#install-profile")]) {
+    box.hidden = !show;
+    if (!show) { box.replaceChildren(); continue; }
+    box.replaceChildren(el("button", { class: "btn ghost small install-btn", type: "button", title: t("app.install"), "aria-label": t("app.install"), onclick: installApp },
+      installIcon(), el("span", { text: t("app.install") })));
+  }
 }
 
 function installIcon() {

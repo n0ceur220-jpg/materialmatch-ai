@@ -66,6 +66,7 @@ photoForm.addEventListener("submit", (e) => {
         list("pros", d.recommendations),
         el("p", { class: "muted small", text: t("photo.note") }),
       )));
+      revealResult(box);
     } catch (err) { showError(box, err); }
   });
 });

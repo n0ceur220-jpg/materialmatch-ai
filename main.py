@@ -26,7 +26,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import images
+import prices
 import prompts
+import weather
 from ai import VISION_MODEL, AIError, ask_ai, ask_ai_json
 
 STATIC_DIR = Path(__file__).with_name("static")
@@ -344,6 +346,23 @@ async def climate_check(req: ClimateRequest):
     if not verdicts:
         raise HTTPException(status_code=502, detail="ai_bad_answer")
     return {"city": req.city, "verdicts": verdicts, "summary": text(raw.get("summary"), 700)}
+
+
+@app.get("/api/weather", dependencies=[Depends(image_rate_limit)])
+async def live_weather():
+    """Weather right now + the next 3 days for every climate town (Open-Meteo, reused for 15 min)."""
+    towns = [{"id": c["id"], "lat": c["lat"], "lon": c["lon"]} for c in CITIES.values()]
+    try:
+        return await weather.weather(towns)
+    except RuntimeError as error:
+        print(f"Weather error: {error}")
+        raise HTTPException(status_code=502, detail="weather_unavailable")
+
+
+@app.get("/api/prices", dependencies=[Depends(image_rate_limit)])
+async def live_prices():
+    """Prices from the suppliers' own price lists (read at most every 6 hours, see prices.py)."""
+    return await prices.prices()
 
 
 @app.post("/api/chat", dependencies=[Depends(ai_rate_limit)])

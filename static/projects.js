@@ -125,24 +125,21 @@ function renderProjects() {
           el("div", { class: "btn-row" },
             el("button", { class: "ghost", text: t("projects.open"), onclick: () => { setCurrent(p.id); toast(t("projects.opened")); } }),
             el("button", { class: "ghost", text: t("projects.shareShort"), title: t("projects.share"), onclick: () => shareProject(p) }),
-            el("button", { class: "ghost danger", text: t("projects.delete"), onclick: () => {
-              if (confirm(t("projects.confirmDelete"))) { saveProjects(listProjects().filter((x) => x.id !== p.id)); renderProjects(); }
-            } })))))
+            el("button", { class: "ghost danger", text: t("projects.delete"), onclick: () => deleteProject(p.id) })))))
       : el("p", { class: "muted", text: t("projects.emptyList") }),
   );
 }
 
 // ---------- Opening a shared link ----------
-let sharedChecked = false;
+let sharedCode = null;   // the last link opened, so the same one isn't opened twice
 
 async function openSharedLink() {
-  if (sharedChecked) return;
-  sharedChecked = true;
   const m = location.hash.match(/^#p=([zj][A-Za-z0-9_-]+)$/);
-  if (!m) return;
-  history.replaceState(null, "", location.pathname);   // clean the address bar
+  if (!m || m[1] === sharedCode) return;
+  sharedCode = m[1];
+  history.replaceState(null, "", "#projects");   // tidy the address bar, stay on Projects
+  routedHash = location.hash;
   const box = $("#shared-project");
-  showTab("projects");
   try {
     const p = await unpackProject(m[1]);
     const saveBtn = el("button", { class: "primary", text: t("projects.saveShared") });
@@ -161,6 +158,6 @@ async function openSharedLink() {
   }
 }
 
-onTab("projects", renderProjects);
-onProjectChange(() => { if (currentTab === "projects") renderProjects(); });
-onLang(() => { if (currentTab === "projects") renderProjects(); openSharedLink(); });
+onView("projects", () => { openSharedLink(); renderProjects(); });
+onProjectChange(() => { if (currentView === "projects") renderProjects(); });
+onLang(() => { if (currentView === "projects") renderProjects(); openSharedLink(); });
