@@ -33,7 +33,7 @@ The floating chubby grey cat **Bricky** stays: shakes maracas when idle, naps af
 ## Live data, and where it comes from
 - **Climate numbers**: `static/climate.json`, from SP RK 2.04-01-2017 "Building climatology" (tables 3.1, 3.2) and SP RK 2.03-30-2017* annex B (earthquakes). Town coordinates from GeoNames; regions after the 2022 reform.
 - **Map**: `static/kz-map.json`, Kazakhstan's outline and big lakes from Natural Earth 1:50m (public domain), Lambert conformal conic projection.
-- **Weather**: `weather.py` asks Open-Meteo (free for non-commercial use, CC BY 4.0) for all 19 towns in one request and reuses the answer for 15 minutes, so visitors' browsers never contact it.
+- **Weather**: `weather.py` asks Open-Meteo (free for non-commercial use, CC BY 4.0) for all 19 towns in one request and reuses the answer for 15 minutes. Free hosts share one internet address and Open-Meteo limits each address, so if the server is refused (`/api/weather` answers 502 with an `X-Weather-Error` header, e.g. 429), the browser asks Open-Meteo itself with the same request (`weatherFromBrowser` in `static/weather.js`).
 - **Prices**: `prices.py` reads the public price pages of iron-group.kz and metallinvest.kz (5 sections) at most once every 6 hours, as their robots.txt allows. Only a few Kazakh suppliers publish prices, and they sell metal; cement, blocks, bricks, insulation and drywall suppliers (e.g. Alihan Company / stroyopt.kz, tvoydom.kz) only quote on request, so the page lists them. Nothing is guessed: prices are shown as published, with the supplier's own date. If a supplier changes its page layout, its prices simply drop out (the page says so) until the parser in `prices.py` is updated.
 
 ## Accounts (Firebase, free)

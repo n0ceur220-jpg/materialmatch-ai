@@ -1,17 +1,60 @@
 // Live weather for the climate towns.
 // The numbers come from our server (/api/weather), which asks Open-Meteo for all
-// 19 towns at once and reuses the answer for 15 minutes. This file turns them into
+// 19 towns at once and reuses the answer for 15 minutes. If our server can't get them
+// (free hosts share one internet address, and Open-Meteo limits each address), the
+// browser asks Open-Meteo itself, the same way. This file turns them into
 // icons, words and a little advice for the building site (simple, well-known rules,
 // not AI). Used by the climate map (climate.js) and the weather card on Home.
 
 let weatherData = null;      // { updated, towns: { id: {...} } } once loaded
 let weatherFailed = false;
 let weatherLoading = null;
+let weatherViaBrowser = false;   // our server couldn't get it this time: ask Open-Meteo from here
+
+// Ask Open-Meteo straight from the browser (same request and the same shape as /api/weather).
+async function weatherFromBrowser() {
+  await loadClimate();
+  const towns = climateCities;
+  if (!towns.length) throw new Error("weather_unavailable");
+  const params = new URLSearchParams({
+    latitude: towns.map((c) => c.lat).join(","),
+    longitude: towns.map((c) => c.lon).join(","),
+    current: "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,is_day",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max",
+    forecast_days: "4", wind_speed_unit: "ms", timezone: "auto",
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error("weather_unavailable");
+  let raw = await res.json();
+  if (!Array.isArray(raw)) raw = [raw];
+  if (raw.length !== towns.length) throw new Error("weather_unavailable");
+  const round = (v, d = 1) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 10 ** d) / 10 ** d : null);
+  const town = (r) => {
+    const c = r.current || {}, d = r.daily || {};
+    const at = (k, i) => (d[k] || [])[i];
+    return {
+      time: String(c.time || ""), temp: round(c.temperature_2m), feels: round(c.apparent_temperature),
+      humidity: round(c.relative_humidity_2m, 0), code: Number.isInteger(c.weather_code) ? c.weather_code : null,
+      wind: round(c.wind_speed_10m), gusts: round(c.wind_gusts_10m), rain: round(c.precipitation), day: c.is_day !== 0,
+      days: (d.time || []).slice(0, 4).map((date, i) => ({
+        date: String(date), code: Number.isInteger(at("weather_code", i)) ? at("weather_code", i) : null,
+        max: round(at("temperature_2m_max", i)), min: round(at("temperature_2m_min", i)),
+        rain: round(at("precipitation_sum", i)), gusts: round(at("wind_gusts_10m_max", i)),
+      })),
+    };
+  };
+  return { updated: Math.floor(Date.now() / 1000), towns: Object.fromEntries(towns.map((c, i) => [c.id, town(raw[i])])) };
+}
 
 function loadWeather(force = false) {
   const fresh = weatherData && Date.now() / 1000 - weatherData.updated < 600;
   if (fresh && !force) return Promise.resolve(weatherData);
-  weatherLoading ??= api("/api/weather")
+  weatherLoading ??= (weatherViaBrowser ? weatherFromBrowser()
+    : api("/api/weather").catch((err) => {
+      if (err.message === "offline") throw err;
+      weatherViaBrowser = true;
+      return weatherFromBrowser();
+    }))
     .then((d) => { weatherData = d; weatherFailed = false; return d; })
     .catch(() => { weatherFailed = true; return weatherData; })
     .finally(() => { weatherLoading = null; });
