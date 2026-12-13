@@ -21,7 +21,7 @@ from typing import Literal
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -51,6 +51,20 @@ async def no_stale_pages(request: Request, call_next):
     if request.url.path == "/" or request.url.path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+# The original site only: the API answers on its own address (and on this computer for
+# development). A copy put up somewhere else gets "not_this_site" (the page checks too, app.js).
+HOME_HOSTS = {"materialmatch-ai.onrender.com", "localhost", "127.0.0.1"}
+
+
+@app.middleware("http")
+async def only_this_site(request: Request, call_next):
+    if request.url.path.startswith("/api/"):
+        host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        if host not in HOME_HOSTS:
+            return JSONResponse({"detail": "not_this_site"}, status_code=403)
+    return await call_next(request)
 
 
 # ==================================================

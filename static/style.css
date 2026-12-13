@@ -124,6 +124,12 @@ button[aria-busy="true"] { cursor: progress; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; flex: none; }
 .brand:hover .logo { transform: rotate(-10deg) scale(1.08); }
 
+/* ---------- A copy on another address: a note instead of the app (app.js) ---------- */
+.copy-note { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
+.copy-note h1 { margin: 14px 0 0; }
+.copy-note p { margin: 0; max-width: 46ch; color: var(--text-2); }
+.copy-note a { font-weight: 700; font-size: 1.1rem; }
+
 /* ---------- First visit: language strip under the top bar ---------- */
 .lang-island {
   position: fixed; top: calc(var(--appbar-h) + env(safe-area-inset-top) + 10px); left: 50%; z-index: 80; transform: translateX(-50%);

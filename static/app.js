@@ -12,6 +12,21 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// The original site only. A copy put up on another address shows a note pointing to the
+// original instead of the app (the server checks the address too, see main.py).
+const HOME_HOSTS = ["materialmatch-ai.onrender.com", "localhost", "127.0.0.1"];
+const isOriginalSite = HOME_HOSTS.includes(location.hostname);
+function showCopyNote() {
+  const link = el("a", { href: "https://materialmatch-ai.onrender.com", text: "materialmatch-ai.onrender.com" });
+  document.body.append(el("div", { class: "copy-note" },
+    el("img", { class: "logo big", src: "/static/icons/favicon.svg", alt: "" }),
+    el("h1", { text: "MaterialMatch AI" }),
+    el("p", { text: "Бұл сайттың көшірмесі. Түпнұсқасы:" }),
+    el("p", { text: "Это копия сайта. Оригинал:" }),
+    el("p", { text: "This is a copy. The original:" }),
+    el("p", {}, link)));
+}
+
 function store(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
@@ -1096,6 +1111,7 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 // Runs after all feature scripts have loaded (they register hooks first).
 window.addEventListener("DOMContentLoaded", () => {
   applyTheme();
+  if (!isOriginalSite) { showCopyNote(); return; }
   $$("form.search").forEach(setupSearch);
   $("#year").textContent = new Date().getFullYear();
   store("mm_user", null);   // the old demo sign-in (name only, this browser) is replaced by real accounts

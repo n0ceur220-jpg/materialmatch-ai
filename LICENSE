@@ -1,0 +1,11 @@
+Copyright (c) 2026 n0ceur220-jpg, the author of MaterialMatch AI. All rights reserved.
+
+This code is published only so that it can be looked at (for example, for grading).
+No permission is given to copy, modify, publish, deploy or otherwise use it, in whole
+or in part, without the author's written permission.
+
+Parts made by others keep their own licences:
+- static/vendor/lottie_light.min.js: lottie-web, MIT licence (see LICENSE-lottie-web.md)
+- static/kz-map.json: outline from Natural Earth (public domain); town coordinates from GeoNames (CC BY 4.0)
+- Weather data at run time: Open-Meteo (CC BY 4.0); material photos are loaded from
+  Wikimedia Commons, each with its own author and licence shown on the page

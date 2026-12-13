@@ -88,3 +88,6 @@ The app is hosted on Render's free plan using `render.yaml`.
 - Without an account, projects live in each browser (localStorage). Use an account or a share link to move them to another device.
 - Groq free tier: the photo model allows ~1000 output tokens per minute, i.e. about one photo analysis per minute for all users together.
 - `.env` is excluded from Git.
+
+## Licence
+All rights reserved (see `LICENSE`). The code is shown so it can be reviewed; copying or reusing it needs the author's permission.
