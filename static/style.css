@@ -161,7 +161,32 @@ select.lang-select {
   width: auto; min-height: 40px; padding: 8px 30px 8px 12px; font-size: .88rem; font-weight: 600;
   background-color: transparent; border-color: var(--line-strong); background-position: right 10px center; background-size: 13px;
 }
-.theme-btn { width: 40px; height: 40px; }
+/* dark / light switch (from the design the owner picked): a sun with rays that slides
+   over and turns into a moon. Ticked = dark theme. */
+.theme-switch { font-size: 17px; position: relative; display: inline-block; flex: none; width: 3.5em; height: 2em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.theme-switch input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+.ts-slider { position: absolute; inset: 0; background-color: #333; border-radius: 30px; overflow: hidden; transition: .4s; }
+.ts-circle { position: absolute; left: .3em; bottom: .3em; width: 1.4em; height: 1.4em; border-radius: 20px; background-color: #fff000; transition: .4s; }
+.ts-moon {
+  position: absolute; left: -100%; top: 50%; width: 1.25rem; height: 1.25rem; border-radius: 99999px;
+  background-color: #333; opacity: 0; transform: translateY(-50%); transition: all .4s;
+}
+.ts-shine {
+  display: block; position: absolute; top: 50%; left: 50%; width: .25rem; height: .25rem;
+  border-radius: 1rem; background-color: #fff000; transition: all .4s;
+}
+.ts-shine-1 { transform: translate(-50%, -375%); }
+.ts-shine-2 { transform: translate(175%, -275%); }
+.ts-shine-3 { transform: translate(275%, -50%); }
+.ts-shine-4 { transform: translate(175%, 175%); }
+.ts-shine-5 { transform: translate(-50%, 275%); }
+.ts-shine-6 { transform: translate(-275%, 175%); }
+.ts-shine-7 { transform: translate(-375%, -50%); }
+.ts-shine-8 { transform: translate(-275%, -275%); }
+.theme-switch input:checked + .ts-slider .ts-circle { transform: rotate(0deg) translateX(1.5em); }
+.theme-switch input:checked + .ts-slider .ts-shine { transform: translate(0%, 0%); }
+.theme-switch input:checked + .ts-slider .ts-moon { left: -10%; opacity: 1; transform: translateY(-60%); }
+.theme-switch input:focus-visible + .ts-slider { outline: 2px solid var(--accent); outline-offset: 2px; }
 .install-slot .btn { min-height: 40px; }
 
 /* the account button in the top bar (account.js) */
@@ -994,7 +1019,8 @@ dialog.sheet[open] .sheet-card { animation: sheet-in .45s var(--spring) both; }
   .appbar-in { padding: 0 16px; gap: 10px; }
   .brand { font-size: 1.18rem; }
   .logo { width: 36px; height: 36px; }
-  .mainnav, .lang-select, .install-slot { display: none !important; }
+  .mainnav, .lang-select, .install-slot, .avatar-name { display: none !important; }
+  .theme-switch { font-size: 15px; }
   main { padding: 18px 16px calc(var(--tabbar-h) + 56px + env(safe-area-inset-bottom)); }
   .site-foot { display: none; }
   .tabbar {

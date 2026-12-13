@@ -64,7 +64,23 @@
             <option value="ru">Рус</option>
             <option value="en">Eng</option>
           </select>
-          <button type="button" class="icon-btn ghost theme-btn" id="theme-btn" data-i18n-label="profile.theme"></button>
+          <!-- dark / light switch: a sun that turns into a moon (app.js) -->
+          <label class="theme-switch">
+            <input type="checkbox" id="theme-switch" role="switch" data-i18n-label="profile.themeDark">
+            <span class="ts-slider" aria-hidden="true">
+              <span class="ts-circle">
+                <span class="ts-shine ts-shine-1"></span>
+                <span class="ts-shine ts-shine-2"></span>
+                <span class="ts-shine ts-shine-3"></span>
+                <span class="ts-shine ts-shine-4"></span>
+                <span class="ts-shine ts-shine-5"></span>
+                <span class="ts-shine ts-shine-6"></span>
+                <span class="ts-shine ts-shine-7"></span>
+                <span class="ts-shine ts-shine-8"></span>
+                <span class="ts-moon"></span>
+              </span>
+            </span>
+          </label>
           <div id="account" class="account"></div>
         </div>
       </div>

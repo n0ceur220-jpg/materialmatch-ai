@@ -120,14 +120,14 @@ function applyTheme() {
   const theme = pick === "auto" ? (lightQuery.matches ? "light" : "dark") : pick;
   document.documentElement.dataset.theme = theme;
   $$('meta[name="theme-color"]').forEach((m) => (m.content = theme === "dark" ? "#0a0a0b" : "#f2f2f5"));
-  $("#theme-btn").replaceChildren(icon(theme === "dark" ? "sun" : "moon"));   // the button shows what you switch to
+  $("#theme-switch").checked = theme === "dark";   // the switch: moon = dark, sun = light
   $$("#theme-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === pick)));
 }
 function setTheme(pick) {
   store("mm_theme", pick === "dark" || pick === "light" ? pick : null);
   applyTheme();
 }
-$("#theme-btn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+$("#theme-switch").addEventListener("change", (e) => setTheme(e.target.checked ? "dark" : "light"));
 lightQuery.addEventListener?.("change", () => { if (themePick() === "auto") applyTheme(); });
 
 // ==================================================
