@@ -75,7 +75,8 @@ The app is hosted on Render's free plan using `render.yaml`.
 - `weather.py`: live weather (Open-Meteo), `prices.py`: live supplier prices
 - `images.py` + `photo_catalog.py`: real material photos (hand-picked list first, then a Wikimedia Commons search)
 - `static/index.html`, `style.css` (dark and light theme), `i18n.js` (all interface texts)
-- `static/app.js`: core (screens and addresses like `#tool/climate`, search, theme, home, library, project store, select/analogs/compare/estimate)
+- `static/app.js`: core (screens and addresses like `#tool/climate`, search, theme, home, project store, select/analogs/compare/estimate)
+- `static/library.js`: the Library (search, filters, sort, grid/list, favourite categories, material cards with measured values, colours and live steel prices); data in `materials.js` (169 building materials in 7 categories, in kk/ru/en), photos in `material-photos.js` (close-ups of each material from Wikimedia Commons, free licences, author shown on each photo)
 - `static/climate.js` (map, bubble, climate check) + `climate.json` + `kz-map.json`, `weather.js`, `prices.js`, `calc.js`, `photo.js`, `projects.js`, `cat.js`
 - `static/account.js` (accounts and project sync) + `firebase-config.js`
 - `static/pwa.js`, `sw.js`, `manifest.webmanifest`: install as an app, offline copy (bump `CACHE` in `sw.js` when the list of files changes)

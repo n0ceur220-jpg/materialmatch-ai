@@ -298,6 +298,14 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   chat: '<path d="M4 5.5h16v10H9l-5 4Z"/>',
+  // library
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/>',
+  swap: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/>',
+  box: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="18" r=".9"/>',
 };
 function icon(name, cls = "ico") {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -741,119 +749,7 @@ function setupSearch(form) {
   document.addEventListener("click", (e) => { if (!form.contains(e.target)) close(); });
 }
 
-// ==================================================
-// LIBRARY: material categories (static/materials.js)
-// Six tiles with a photo. A tile opens the list of its types (names only);
-// picking a type shows what it is, where it's used, its price level and
-// buttons to find analogs, check it against a city's climate or ask Bricky.
-// ==================================================
-let openCat = null;    // key of the open category, or null
-let openType = null;   // id of the picked type in it
-
-// "11 types" / "11 видов" / "11 түр" (Russian has several plural forms).
-function typesCount(n) {
-  const forms = t("cats.typeForms");
-  const rule = new Intl.PluralRules({ ru: "ru-RU", kk: "kk-KZ", en: "en-US" }[lang] || "en-US").select(n);
-  return `${n} ${forms[rule] || forms.other}`;
-}
-
-function renderLibrary() {
-  $("#hero-tiles").replaceChildren(...MATERIAL_CATEGORIES.map((c, i) => {
-    const photo = el("span", { class: "tile-img" });
-    const tile = el("button", { class: "tile", type: "button", "data-cat": c.key, style: `--i:${i}`,
-      "aria-expanded": String(openCat === c.key), "aria-controls": "cat-panel" },
-      photo,
-      el("span", { class: "tile-body" },
-        el("span", { class: "tile-name", text: t(`tiles.${c.key}`) }),
-        el("span", { class: "tile-count", text: typesCount(c.items.length) })));
-    fetchImage(c.q).then((img) => {
-      if (!img) return;
-      const pic = el("img", { src: img.url, alt: "", referrerpolicy: "no-referrer" });
-      pic.onload = () => pic.classList.add("loaded");
-      photo.append(pic);
-      tile.title = `${t("photoBy")}: ${img.credit}${img.license ? " · " + img.license : ""}`;
-    });
-    tile.addEventListener("click", () => toggleCategory(c.key));
-    return tile;
-  }));
-  renderCategory();
-}
-
-function toggleCategory(key) {
-  openCat = openCat === key ? null : key;
-  openType = null;
-  $$("#hero-tiles .tile").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.cat === openCat)));
-  renderCategory();
-  if (openCat) $("#cat-panel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
-}
-
-// From search: open the library at one material type.
-function openMaterial(catKey, typeId) {
-  showView("library");
-  openCat = catKey;
-  openType = typeId;
-  $$("#hero-tiles .tile").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.cat === openCat)));
-  renderCategory();
-  requestAnimationFrame(() => $("#cat-panel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }));
-}
-
-function renderCategory() {
-  const box = $("#cat-panel");
-  const c = MATERIAL_CATEGORIES.find((x) => x.key === openCat);
-  box.hidden = !c;
-  if (!c) { box.replaceChildren(); return; }
-  const item = c.items.find((x) => x.id === openType) || c.items[0];
-  openType = item.id;
-  box.replaceChildren(
-    el("div", { class: "cat-panel-head" },
-      el("div", {},
-        el("h3", { id: "cat-panel-title", text: inLang(c.title) }),
-        el("p", { class: "muted small", text: `${typesCount(c.items.length)}. ${inLang(c.desc)}` })),
-      el("button", { class: "ghost small icon-btn", type: "button", "aria-label": t("cats.close"), title: t("cats.close"),
-        onclick: () => { toggleCategory(c.key); $(`#hero-tiles .tile[data-cat="${c.key}"]`).focus(); } }, icon("close"))),
-    el("div", { class: "cat-panel-body" },
-      el("ul", { class: "type-list" }, c.items.map((x) => el("li", {},
-        el("button", { class: "type-btn", type: "button", "data-type": x.id, "aria-pressed": String(x.id === item.id),
-          "aria-controls": "type-detail", text: inLang(x.name), onclick: () => pickType(c, x) })))),
-      el("div", { class: "type-detail", id: "type-detail", "aria-live": "polite" })));
-  renderTypeDetail(item);
-}
-
-function pickType(c, item) {
-  openType = item.id;
-  $$("#cat-panel .type-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === item.id)));
-  renderTypeDetail(item);
-  // on narrow screens the details sit under the list: bring them into view
-  if (matchMedia("(max-width: 900px)").matches) $("#type-detail").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
-}
-
-function renderTypeDetail(item) {
-  const name = inLang(item.name);
-  $("#type-detail").replaceChildren(
-    el("h4", { text: name }),
-    el("p", { text: inLang(item.desc) }),
-    el("dl", { class: "type-meta" },
-      el("dt", { text: t("cats.usedFor") }),
-      el("dd", {}, item.tags.map((tag) => el("span", { class: "tag", text: inLang(MATERIAL_TAGS[tag]) }))),
-      el("dt", { text: t("cats.price") }),
-      el("dd", {},
-        el("span", { class: "price", "aria-hidden": "true" }, "₸".repeat(item.price), el("span", { class: "off", text: "₸".repeat(3 - item.price) })),
-        el("span", { text: t(`cats.price${item.price}`) }))),
-    el("div", { class: "type-actions" },
-      el("button", { class: "primary small", type: "button", text: t("cats.analogs"), onclick: () => typeToAnalogs(name) }),
-      el("button", { class: "ghost small", type: "button", text: t("cats.climate"), onclick: () => typeToClimate(name) }),
-      el("button", { class: "ghost small", type: "button", text: t("cats.ask"),
-        onclick: () => askCat(t("cats.askText").replace("{name}", name)) })));
-}
-
-// "Find analogs": fill in the Analogs form with this type and open it.
-function typeToAnalogs(name) {
-  const f = $("#analogs-form");
-  f.material.value = name;
-  showTab("analogs");
-  f.preferences.focus({ preventScroll: true });
-}
-onView("library", renderLibrary);
+// LIBRARY: see library.js
 
 // ==================================================
 // PROFILE: settings (the account card is drawn by account.js)

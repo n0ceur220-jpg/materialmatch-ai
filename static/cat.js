@@ -56,9 +56,12 @@ function playOnce(state, ms) {
 }
 
 // ---------- Speech bubble ----------
-function say(text, ms = 4500) {
+// action (optional) = what a tap on the bubble does, e.g. ask Bricky a question
+function say(text, ms = 4500, action = null) {
   if (!catChat.hidden) return;
   catBubble.textContent = text;
+  catBubble.classList.toggle("clickable", !!action);
+  catBubble.onclick = action ? () => { catBubble.hidden = true; action(); } : null;
   catBubble.hidden = false;
   clearTimeout(say.timer);
   say.timer = setTimeout(() => (catBubble.hidden = true), ms);

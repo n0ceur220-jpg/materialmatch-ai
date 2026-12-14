@@ -132,9 +132,35 @@
 
       <!-- ---------- Library: material categories (materials.js) ---------- -->
       <section id="view-library" class="view" hidden>
-        <div class="view-head">
-          <h1 data-i18n="library.title"></h1>
-          <p class="muted" data-i18n="library.text"></p>
+        <div class="lib-head">
+          <div class="lib-title">
+            <h1 data-i18n="library.title"></h1>
+            <p class="muted" data-i18n="library.text"></p>
+          </div>
+          <div class="lib-tools">
+            <div class="lib-row">
+              <label class="lib-search">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+                <input id="lib-q" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" data-i18n-ph="library.search" data-i18n-label="library.search">
+              </label>
+              <div class="lib-view" id="lib-view" role="group" data-i18n-label="library.viewLabel">
+                <button type="button" data-view="grid" aria-pressed="true" data-i18n-label="library.grid"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>
+                <button type="button" data-view="list" aria-pressed="false" data-i18n-label="library.list"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="18" r=".9"/></svg></button>
+              </div>
+            </div>
+            <div class="lib-row">
+              <div class="lib-filters" id="lib-filters" role="group" data-i18n-label="library.filterLabel"></div>
+              <label class="lib-sort">
+                <span data-i18n="library.sortBy"></span>
+                <select id="lib-sort">
+                  <option value="popular" data-i18n="library.sort.popular"></option>
+                  <option value="priceUp" data-i18n="library.sort.priceUp"></option>
+                  <option value="priceDown" data-i18n="library.sort.priceDown"></option>
+                  <option value="az" data-i18n="library.sort.az"></option>
+                </select>
+              </label>
+            </div>
+          </div>
         </div>
         <div class="hero-tiles" id="hero-tiles"></div>
         <div class="cat-panel" id="cat-panel" role="region" aria-labelledby="cat-panel-title" hidden></div>
@@ -481,8 +507,6 @@
           </g>
           <!-- big round head -->
           <g class="cat-head">
-            <g class="cat-ear-l"><path d="M31 38 L25 6 L54 22 Z" fill="#8e9299"/><path d="M34 31 L31 14 L47 23 Z" fill="#e9a3ad"/></g>
-            <g class="cat-ear-r"><path d="M89 38 L95 6 L66 22 Z" fill="#8e9299"/><path d="M86 31 L89 14 L73 23 Z" fill="#e9a3ad"/></g>
             <ellipse cx="60" cy="47" rx="34" ry="28" fill="#8e9299"/>
             <path d="M54 24 q6 5 12 0 M55 30 q5 3 10 0 M57 35 q3 2 6 0" stroke="#72767d" stroke-width="2" fill="none" stroke-linecap="round"/>
             <ellipse cx="60" cy="59" rx="16" ry="10.5" fill="#b3b6bc"/>
@@ -511,6 +535,17 @@
             </g>
             <path d="M60 58 q-3 4 -6.5 1.5 M60 58 q3 4 6.5 1.5" stroke="#3a3c41" stroke-width="1.6" fill="none" stroke-linecap="round"/>
             <path d="M28 54 L43 56.5 M28 60.5 L43 59.5 M92 54 L77 56.5 M92 60.5 L77 59.5" stroke="#d9dbde" stroke-width="1" stroke-linecap="round"/>
+            <!-- hard hat (ears tucked inside) -->
+            <g class="cat-hat">
+              <path d="M26 31 C26 11 41 2 60 2 C79 2 94 11 94 31 Z" fill="#f5b21c" stroke="#b9770c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M60 2 C79 2 94 11 94 31 L78 31 C78 15 71 5 60 2 Z" fill="#e39a10" opacity="0.55"/>
+              <path d="M54 3.2 C57 2.2 63 2.2 66 3.2 L67.5 31 L52.5 31 Z" fill="#ffd047" stroke="#c98a12" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M40 29 C40 18 44 10 50 5.5 M80 29 C80 18 76 10 70 5.5" fill="none" stroke="#c98a12" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+              <path d="M32 23 C33 15 38 9.5 44 7" fill="none" stroke="#fff6d5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+              <path d="M55 14 L65 14 L65 20.5 L55 20.5 Z" fill="#e5262d"/>
+              <path d="M55 17.2 L65 17.2 M60 14 L60 17.2 M57.5 17.2 L57.5 20.5 M62.5 17.2 L62.5 20.5" fill="none" stroke="#ffd9da" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 31.5 Q60 24.5 102 31.5 Q104 36.5 98 37.5 Q60 31.5 22 37.5 Q16 36.5 18 31.5 Z" fill="#e8930c" stroke="#b9770c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
           </g>
         </g>
       </svg>
@@ -522,6 +557,20 @@
   </div>
 
   <div id="toast" class="toast" role="status" hidden></div>
+
+  <!-- ===== Library: a material photo, big (library.js) ===== -->
+  <dialog id="photo-view" class="photo-view" data-i18n-label="library.photo">
+    <button type="button" class="icon-btn pv-close" data-i18n-label="cats.close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <figure class="pv-body"></figure>
+  </dialog>
+
+  <!-- ===== Library on phones: the card of a material type (library.js) ===== -->
+  <dialog id="type-sheet" class="sheet type-sheet" aria-labelledby="type-sheet-title">
+    <div class="sheet-card">
+      <button type="button" class="icon-btn ghost sheet-close" data-i18n-label="cats.close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="type-detail" id="type-sheet-body"></div>
+    </div>
+  </dialog>
 
   <!-- ===== Sign in / create account (account.js, Firebase) ===== -->
   <dialog id="auth" class="sheet" aria-labelledby="auth-title">
@@ -572,6 +621,7 @@
 
   <script src="/static/i18n.js"></script>
   <script src="/static/materials.js"></script>
+  <script src="/static/material-photos.js"></script>
   <script src="/static/firebase-config.js"></script>
   <script src="/static/app.js"></script>
   <script src="/static/calc.js"></script>
@@ -581,6 +631,7 @@
   <script src="/static/photo.js"></script>
   <script src="/static/projects.js"></script>
   <script src="/static/cat.js"></script>
+  <script src="/static/library.js"></script>
   <script src="/static/account.js"></script>
   <script src="/static/pwa.js"></script>
 </body>
