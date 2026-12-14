@@ -370,10 +370,11 @@ async def live_weather():
         return await weather.weather(towns)
     except RuntimeError as error:
         print(f"Weather error: {error}")
-        # say why (e.g. 429 = Open-Meteo's limit for this server's shared address); the page then asks Open-Meteo itself
+        # Not an error for the page: it asks Open-Meteo itself instead (fallback). "reason" says why,
+        # e.g. 429 = Open-Meteo's limit for this server's shared internet address.
         status = re.search(r"'(\d{3}) ", str(error))
         reason = status.group(1) if status else type(error.__cause__).__name__ if error.__cause__ else "error"
-        raise HTTPException(status_code=502, detail="weather_unavailable", headers={"X-Weather-Error": reason})
+        return {"fallback": True, "reason": reason}
 
 
 @app.get("/api/prices", dependencies=[Depends(image_rate_limit)])

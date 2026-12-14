@@ -50,11 +50,14 @@ function loadWeather(force = false) {
   const fresh = weatherData && Date.now() / 1000 - weatherData.updated < 600;
   if (fresh && !force) return Promise.resolve(weatherData);
   weatherLoading ??= (weatherViaBrowser ? weatherFromBrowser()
-    : api("/api/weather").catch((err) => {
-      if (err.message === "offline") throw err;
-      weatherViaBrowser = true;
-      return weatherFromBrowser();
-    }))
+    : api("/api/weather")
+      // the server couldn't get the weather (e.g. Open-Meteo's limit): the browser asks Open-Meteo itself
+      .then((d) => (d.fallback ? Promise.reject(new Error("fallback")) : d))
+      .catch((err) => {
+        if (err.message === "offline") throw err;
+        weatherViaBrowser = true;
+        return weatherFromBrowser();
+      }))
     .then((d) => { weatherData = d; weatherFailed = false; return d; })
     .catch(() => { weatherFailed = true; return weatherData; })
     .finally(() => { weatherLoading = null; });
